@@ -1,0 +1,2763 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="robots" content="noimageindex, nofollow" />
+    <title>Travessia Studio — Galeria 360°</title>
+    <meta
+      name="description"
+      content="Galeria de arte virtual 360° do Travessia Studio (por Augusto Jr) exibindo a Série Paó com proteção de acervo, conformidade LGPD e ficha técnica curatorial."
+    />
+    <meta property="og:title" content="Travessia Studio — Galeria 360°" />
+    <meta
+      property="og:description"
+      content="Galeria de arte virtual 360° do Travessia Studio (por Augusto Jr) exibindo a Série Paó com proteção de acervo e ficha técnica curatorial."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Three.js via CDN (import map para resolução de módulos internos como RoomEnvironment) -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+
+    <style>
+      :root {
+        --bg-panel: #f8f7f4;
+        --bg-panel-muted: #efede7;
+        --ink-primary: #1a1a1a;
+        --ink-secondary: #57524b;
+        --ink-tertiary: #787168;
+        --hairline: rgba(26, 26, 26, 0.12);
+        --hairline-strong: rgba(26, 26, 26, 0.24);
+        --earth-wall: #e5dec9;
+        --floor-dark: #221f1d;
+        --accent-ochre: #8c5332;
+        --accent-ink: #1a1a1a;
+        --font-serif: "Cormorant Garamond", "Palatino Linotype", "Book Antiqua", "Didot", Georgia, serif;
+        --font-sans: "Avenir Next", "Optima", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+        --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-user-drag: none;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: var(--floor-dark);
+        color: var(--ink-primary);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      /* Container principal que recebe desfoque de proteção do acervo */
+      #gallery-stage {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        transition: filter 180ms ease;
+        will-change: filter;
+      }
+
+      #gallery-stage.is-protected-blur {
+        filter: blur(20px);
+        pointer-events: none;
+      }
+
+      #webgl-mount {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: grab;
+        background: radial-gradient(circle at 50% 35%, #d9d0b8 0%, #221f1d 100%);
+      }
+
+      #webgl-mount.is-dragging {
+        cursor: grabbing;
+      }
+
+      #webgl-mount.is-hovering {
+        cursor: pointer;
+      }
+
+      #webgl-mount canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        outline: none;
+      }
+
+      /* Camada HUD minimalista (sem backdrop-filter sobre WebGL) */
+      .hud-header {
+        position: fixed;
+        top: 20px;
+        left: 24px;
+        right: 24px;
+        z-index: 20;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        pointer-events: none;
+      }
+
+      .brand-lockup {
+        pointer-events: auto;
+        background: rgba(248, 247, 244, 0.92);
+        border: 1px solid var(--hairline);
+        padding: 12px 18px;
+        border-radius: 2px;
+        box-shadow: 0 4px 20px rgba(20, 17, 15, 0.08);
+        max-width: min(460px, calc(100vw - 180px));
+      }
+
+      .brand-title {
+        font-family: var(--font-serif);
+        font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        color: var(--ink-primary);
+        line-height: 1.2;
+      }
+
+      .brand-subtitle {
+        margin-top: 4px;
+        font-size: 0.78rem;
+        line-height: 1.4;
+        color: var(--ink-secondary);
+        letter-spacing: 0.015em;
+      }
+
+      .catalog-top-btn {
+        pointer-events: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(248, 247, 244, 0.94);
+        color: var(--ink-primary);
+        border: 1px solid var(--hairline-strong);
+        padding: 11px 16px;
+        min-height: 42px;
+        border-radius: 2px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+        box-shadow: 0 4px 18px rgba(20, 17, 15, 0.08);
+        transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms var(--ease-out-expo);
+      }
+
+      .catalog-top-btn:hover,
+      .catalog-top-btn:focus-visible {
+        background: var(--ink-primary);
+        color: var(--bg-panel);
+        border-color: var(--ink-primary);
+        outline: 2px solid var(--accent-ochre);
+        outline-offset: 2px;
+      }
+
+      /* Rótulo flutuante discreto ao passar o mouse sobre uma obra */
+      #hover-label {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 25;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate3d(-9999px, -9999px, 0);
+        transition: opacity 150ms ease;
+        background: rgba(248, 247, 244, 0.96);
+        color: var(--ink-primary);
+        border: 1px solid var(--hairline-strong);
+        padding: 8px 13px;
+        border-radius: 2px;
+        box-shadow: 0 8px 24px rgba(20, 17, 15, 0.16);
+        max-width: 280px;
+      }
+
+      #hover-label.is-visible {
+        opacity: 1;
+      }
+
+      .hover-label-series {
+        display: block;
+        font-size: 0.68rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-tertiary);
+        margin-bottom: 2px;
+      }
+
+      .hover-label-title {
+        display: block;
+        font-family: var(--font-serif);
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--ink-primary);
+        line-height: 1.25;
+      }
+
+      /* Rodapé minimalista LGPD & Direitos Autorais */
+      .hud-footer {
+        position: fixed;
+        bottom: 18px;
+        left: 24px;
+        right: 24px;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        pointer-events: none;
+      }
+
+      .footer-privacy-btn {
+        pointer-events: auto;
+        background: rgba(26, 23, 21, 0.86);
+        color: #f3f0ea;
+        border: 1px solid rgba(248, 247, 244, 0.18);
+        padding: 9px 14px;
+        min-height: 38px;
+        border-radius: 2px;
+        font-family: var(--font-sans);
+        font-size: 0.78rem;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 160ms ease, border-color 160ms ease;
+      }
+
+      .footer-privacy-btn:hover,
+      .footer-privacy-btn:focus-visible {
+        background: rgba(26, 23, 21, 0.98);
+        border-color: rgba(248, 247, 244, 0.45);
+        outline: 2px solid var(--earth-wall);
+        outline-offset: 2px;
+      }
+
+      .footer-credit {
+        pointer-events: none;
+        background: rgba(26, 23, 21, 0.74);
+        color: rgba(243, 240, 234, 0.84);
+        border: 1px solid rgba(248, 247, 244, 0.12);
+        padding: 8px 12px;
+        border-radius: 2px;
+        font-size: 0.75rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+
+      /* Painel Lateral Curatorial (#F8F7F4, tipografia #1A1A1A) */
+      #curatorial-panel {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        width: min(470px, 100vw);
+        background-color: var(--bg-panel);
+        color: var(--ink-primary);
+        border-left: 1px solid var(--hairline);
+        box-shadow: -16px 0 48px rgba(18, 15, 13, 0.22);
+        transform: translateX(100%);
+        transition: transform 360ms var(--ease-out-expo);
+        display: flex;
+        flex-direction: column;
+        pointer-events: auto;
+      }
+
+      #curatorial-panel.is-open {
+        transform: translateX(0);
+      }
+
+      .panel-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 18px 28px;
+        border-bottom: 1px solid var(--hairline);
+        flex-shrink: 0;
+      }
+
+      .panel-index {
+        font-size: 0.76rem;
+        letter-spacing: 0.06em;
+        color: var(--ink-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .panel-close-icon {
+        background: transparent;
+        border: 1px solid var(--hairline);
+        color: var(--ink-primary);
+        width: 36px;
+        height: 36px;
+        border-radius: 2px;
+        font-size: 1.15rem;
+        line-height: 1;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 150ms ease, border-color 150ms ease;
+      }
+
+      .panel-close-icon:hover,
+      .panel-close-icon:focus-visible {
+        background: var(--bg-panel-muted);
+        border-color: var(--hairline-strong);
+        outline: 2px solid var(--accent-ochre);
+        outline-offset: 2px;
+      }
+
+      .panel-scroll {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px 28px 28px;
+      }
+
+      .panel-canvas-frame {
+        background: #eae6dc;
+        border: 1px solid var(--hairline);
+        padding: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 22px;
+      }
+
+      #panel-artwork-canvas {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        box-shadow: 0 6px 22px rgba(26, 22, 18, 0.14);
+        border: 5px solid #171615;
+        background: #f6f4ef;
+      }
+
+      .panel-series-line {
+        font-size: 0.78rem;
+        color: var(--accent-ochre);
+        letter-spacing: 0.04em;
+        margin-bottom: 6px;
+      }
+
+      .panel-title {
+        font-family: var(--font-serif);
+        font-size: clamp(1.55rem, 2.2vw, 1.95rem);
+        font-weight: 600;
+        line-height: 1.18;
+        color: var(--ink-primary);
+        text-wrap: balance;
+        margin-bottom: 6px;
+      }
+
+      .panel-author {
+        font-size: 0.84rem;
+        color: var(--ink-secondary);
+        margin-bottom: 20px;
+      }
+
+      .spec-list {
+        border-top: 1px solid var(--hairline);
+        margin-bottom: 22px;
+      }
+
+      .spec-row {
+        display: grid;
+        grid-template-columns: 122px 1fr;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--hairline);
+        font-size: 0.84rem;
+        line-height: 1.45;
+      }
+
+      .spec-row dt {
+        color: var(--ink-tertiary);
+        font-weight: 500;
+      }
+
+      .spec-row dd {
+        color: var(--ink-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .curatorial-heading {
+        font-size: 0.76rem;
+        letter-spacing: 0.06em;
+        color: var(--ink-tertiary);
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+
+      .curatorial-text {
+        font-family: var(--font-serif);
+        font-size: 1.06rem;
+        line-height: 1.68;
+        color: #262320;
+        margin-bottom: 24px;
+      }
+
+      .panel-protection-note {
+        font-size: 0.75rem;
+        line-height: 1.5;
+        color: var(--ink-tertiary);
+        padding-top: 12px;
+        border-top: 1px solid var(--hairline);
+      }
+
+      .panel-actions {
+        padding: 18px 28px 22px;
+        border-top: 1px solid var(--hairline);
+        background: var(--bg-panel);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .btn-primary-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 46px;
+        padding: 12px 18px;
+        background: var(--ink-primary);
+        color: var(--bg-panel);
+        border: 1px solid var(--ink-primary);
+        border-radius: 2px;
+        font-family: var(--font-sans);
+        font-size: 0.86rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+        text-align: center;
+        cursor: pointer;
+        transition: background-color 160ms ease, transform 160ms var(--ease-out-expo);
+      }
+
+      .btn-primary-cta:hover,
+      .btn-primary-cta:focus-visible {
+        background: #332d28;
+        outline: 2px solid var(--accent-ochre);
+        outline-offset: 2px;
+      }
+
+      .btn-secondary-back {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 18px;
+        background: transparent;
+        color: var(--ink-primary);
+        border: 1px solid var(--hairline-strong);
+        border-radius: 2px;
+        font-family: var(--font-sans);
+        font-size: 0.85rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        transition: background-color 160ms ease, border-color 160ms ease;
+      }
+
+      .btn-secondary-back:hover,
+      .btn-secondary-back:focus-visible {
+        background: var(--bg-panel-muted);
+        border-color: var(--ink-primary);
+        outline: 2px solid var(--accent-ochre);
+        outline-offset: 2px;
+      }
+
+      /* Modal Privacidade (LGPD) & Direitos Autorais */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(20, 17, 15, 0.72);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 200ms ease, visibility 200ms ease;
+      }
+
+      .modal-backdrop.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+
+      .modal-card {
+        width: min(580px, 100%);
+        max-height: min(86vh, 720px);
+        overflow-y: auto;
+        background: var(--bg-panel);
+        color: var(--ink-primary);
+        border: 1px solid var(--hairline-strong);
+        border-radius: 2px;
+        padding: 28px 30px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--hairline);
+        margin-bottom: 18px;
+      }
+
+      .modal-title {
+        font-family: var(--font-serif);
+        font-size: 1.55rem;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+
+      .modal-section {
+        margin-bottom: 16px;
+      }
+
+      .modal-section h3 {
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: var(--ink-primary);
+        margin-bottom: 6px;
+      }
+
+      .modal-section p {
+        font-size: 0.88rem;
+        line-height: 1.62;
+        color: var(--ink-secondary);
+      }
+
+      .modal-contact-box {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--hairline);
+        font-size: 0.86rem;
+        color: var(--ink-primary);
+        line-height: 1.55;
+      }
+
+      .modal-contact-box a {
+        color: var(--accent-ochre);
+        font-weight: 500;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .modal-footer {
+        margin-top: 22px;
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .modal-footer button {
+        min-height: 42px;
+        padding: 10px 22px;
+        background: var(--ink-primary);
+        color: var(--bg-panel);
+        border: 1px solid var(--ink-primary);
+        border-radius: 2px;
+        font-size: 0.84rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      /* Véu de proteção ao perder foco / trocar de aba */
+      #protection-veil {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: rgba(24, 21, 19, 0.78);
+        color: #f8f7f4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 160ms ease, visibility 160ms ease;
+      }
+
+      #protection-veil.is-active {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+
+      .protection-card {
+        max-width: 440px;
+        width: 100%;
+        background: rgba(248, 247, 244, 0.96);
+        color: var(--ink-primary);
+        border: 1px solid var(--hairline-strong);
+        border-radius: 2px;
+        padding: 28px 30px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      }
+
+      .protection-kicker {
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent-ochre);
+        margin-bottom: 10px;
+      }
+
+      .protection-message {
+        font-family: var(--font-serif);
+        font-size: 1.45rem;
+        font-weight: 600;
+        line-height: 1.28;
+        margin-bottom: 10px;
+      }
+
+      .protection-sub {
+        font-size: 0.84rem;
+        line-height: 1.55;
+        color: var(--ink-secondary);
+        margin-bottom: 20px;
+      }
+
+      .protection-resume-btn {
+        min-height: 42px;
+        padding: 10px 22px;
+        background: var(--ink-primary);
+        color: var(--bg-panel);
+        border: 1px solid var(--ink-primary);
+        border-radius: 2px;
+        font-family: var(--font-sans);
+        font-size: 0.84rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      /* Tela discreta de carregamento inicial / fallback WebGL */
+      #loading-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: #221f1d;
+        color: #f8f7f4;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 24px;
+        text-align: center;
+        transition: opacity 320ms ease, visibility 320ms ease;
+      }
+
+      #loading-overlay.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .loading-title {
+        font-family: var(--font-serif);
+        font-size: 1.6rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+      }
+
+      .loading-sub {
+        font-size: 0.82rem;
+        color: rgba(248, 247, 244, 0.72);
+      }
+
+      /* Aviso discreto de bloqueio de atalho/cópia */
+      #security-toast {
+        position: fixed;
+        bottom: 70px;
+        left: 50%;
+        transform: translateX(-50%) translateY(8px);
+        z-index: 80;
+        background: rgba(26, 23, 21, 0.94);
+        color: #f8f7f4;
+        border: 1px solid rgba(248, 247, 244, 0.2);
+        padding: 9px 16px;
+        border-radius: 2px;
+        font-size: 0.78rem;
+        letter-spacing: 0.02em;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms ease, transform 180ms ease;
+        white-space: nowrap;
+      }
+
+      #security-toast.is-visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      @media (max-width: 720px) {
+        .hud-header {
+          top: 12px;
+          left: 12px;
+          right: 12px;
+          gap: 8px;
+          align-items: stretch;
+        }
+
+        .brand-lockup {
+          padding: 9px 11px;
+          max-width: calc(100vw - 144px);
+          flex: 1 1 auto;
+        }
+
+        .brand-title {
+          font-size: 0.84rem;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .brand-subtitle {
+          font-size: 0.67rem;
+          line-height: 1.32;
+          margin-top: 3px;
+        }
+
+        .catalog-top-btn {
+          padding: 8px 10px;
+          font-size: 0.72rem;
+          min-height: 44px;
+          align-self: flex-start;
+        }
+
+        .hud-footer {
+          bottom: 12px;
+          left: 12px;
+          right: 12px;
+        }
+
+        .footer-credit {
+          display: none;
+        }
+
+        .footer-privacy-btn {
+          min-height: 44px;
+          font-size: 0.75rem;
+          padding: 10px 12px;
+        }
+
+        #curatorial-panel {
+          width: 100vw;
+        }
+
+        .panel-topbar,
+        .panel-scroll,
+        .panel-actions {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+
+        .spec-row {
+          grid-template-columns: 104px 1fr;
+        }
+
+        .modal-card {
+          padding: 22px 20px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #curatorial-panel,
+        .modal-backdrop,
+        #protection-veil,
+        #gallery-stage {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body data-gallery-state="loading" data-active-artwork="" data-canvas-ready="false">
+    <!-- Camada principal da galeria (recebe filter: blur(20px) em blur/visibilitychange) -->
+    <div id="gallery-stage">
+      <main id="webgl-mount" data-testid="gallery-canvas-container" aria-label="Galeria Virtual 360 graus Travessia Studio"></main>
+
+      <!-- Cabeçalho minimalista -->
+      <header class="hud-header" role="banner">
+        <div class="brand-lockup">
+          <h1 class="brand-title">Travessia Studio — Galeria 360°</h1>
+          <p class="brand-subtitle">Arraste para explorar • Clique nas obras para ficha técnica</p>
+        </div>
+
+        <a
+          id="top-catalog-link"
+          class="catalog-top-btn"
+          href="https://seu-catalogo-externo.com.br"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Abrir Catálogo Oficial em nova aba"
+        >
+          Catálogo Oficial ↗
+        </a>
+      </header>
+
+      <!-- Rótulo flutuante discreto ao passar o mouse nas obras -->
+      <div id="hover-label" role="status" aria-live="polite">
+        <span class="hover-label-series" id="hover-label-series"></span>
+        <span class="hover-label-title" id="hover-label-title"></span>
+      </div>
+
+      <!-- Rodapé LGPD & Direitos Autorais -->
+      <footer class="hud-footer" role="contentinfo">
+        <button
+          type="button"
+          id="btn-open-privacy"
+          class="footer-privacy-btn"
+          aria-haspopup="dialog"
+          aria-controls="privacy-modal"
+        >
+          Privacidade (LGPD) &amp; Direitos Autorais
+        </button>
+        <span class="footer-credit">Série Paó · Augusto Jr · Acervo Protegido</span>
+      </footer>
+
+      <!-- Painel Lateral Curatorial -->
+      <aside
+        id="curatorial-panel"
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby="panel-title"
+        aria-hidden="true"
+      >
+        <div class="panel-topbar">
+          <span class="panel-index" id="panel-index">Série Paó · 01 / 06</span>
+          <button
+            type="button"
+            id="btn-panel-close-x"
+            class="panel-close-icon"
+            aria-label="Fechar ficha técnica e voltar à galeria"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="panel-scroll">
+          <div class="panel-canvas-frame">
+            <canvas
+              id="panel-artwork-canvas"
+              data-testid="protected-artwork-canvas"
+              aria-label="Visualização protegida da obra selecionada"
+            ></canvas>
+          </div>
+
+          <p class="panel-series-line" id="panel-series-line">Série Paó</p>
+          <h2 class="panel-title" id="panel-title">Obra</h2>
+          <p class="panel-author">Augusto Jr · Travessia Studio</p>
+
+          <dl class="spec-list">
+            <div class="spec-row">
+              <dt>Série</dt>
+              <dd id="spec-series">Série Paó</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Técnica</dt>
+              <dd id="spec-technique">Impressão Fine Art em Couché 300g mate</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Dimensões</dt>
+              <dd id="spec-dimensions">A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Ano</dt>
+              <dd id="spec-year">2025</dd>
+            </div>
+          </dl>
+
+          <h3 class="curatorial-heading">Texto Curatorial &amp; Etnográfico</h3>
+          <p class="curatorial-text" id="panel-curatorial-text"></p>
+
+          <p class="panel-protection-note">
+            Reprodução em tela protegida contra indexação e extração. As edições impressas
+            acompanham certificado de autenticidade assinado por Augusto Jr.
+          </p>
+        </div>
+
+        <div class="panel-actions">
+          <a
+            id="panel-catalog-link"
+            class="btn-primary-cta"
+            href="https://seu-catalogo-externo.com.br"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ver no Catálogo Externo / Adquirir Print ↗
+          </a>
+          <button type="button" id="btn-back-gallery" class="btn-secondary-back">
+            Voltar à Galeria
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Modal Privacidade (LGPD) & Direitos Autorais -->
+    <div
+      id="privacy-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="privacy-modal-title"
+      aria-hidden="true"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="privacy-modal-title">
+            Privacidade (LGPD) &amp; Direitos Autorais
+          </h2>
+          <button
+            type="button"
+            id="btn-close-privacy-x"
+            class="panel-close-icon"
+            aria-label="Fechar aviso de privacidade"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="modal-section">
+          <h3>1. Proteção de Dados Pessoais e Ausência de Cookies (LGPD)</h3>
+          <p>
+            Em conformidade com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018),
+            esta galeria virtual não coleta, armazena ou compartilha dados pessoais de seus
+            visitantes. Este ambiente não utiliza cookies de rastreamento, pixels de publicidade,
+            ferramentas de analytics ou scripts de monitoramento de terceiros.
+          </p>
+        </div>
+
+        <div class="modal-section">
+          <h3>2. Direitos Autorais, Ética Etnográfica e Proibição de Uso para IA</h3>
+          <p>
+            Todas as obras visuais, composições, registros fotográficos, textos curatoriais e
+            materiais expostos na Série Paó são de autoria de Augusto Jr / Travessia Studio e estão
+            protegidos pela Lei de Direitos Autorais brasileira (Lei nº 9.610/1998) e por diretrizes
+            éticas de proteção a saberes, territórios e dados sensíveis. É estritamente proibida a
+            captura de tela, reprodução, redistribuição, mineração de dados (scraping) ou utilização
+            deste acervo para treinamento de modelos de inteligência artificial sem autorização
+            prévia e expressa por escrito.
+          </p>
+        </div>
+
+        <div class="modal-contact-box">
+          <strong>Controlador e Encarregado pelo Acervo:</strong> Travessia Studio (Augusto Jr)<br />
+          Contato oficial para solicitações LGPD, licenciamento ou curadoria:
+          <a id="privacy-contact-email" href="mailto:contato@travessiastudio.com.br">
+            contato@travessiastudio.com.br
+          </a>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-close-privacy">Entendido</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Véu de proteção ao mudar de aba ou perder foco da janela -->
+    <div id="protection-veil" role="alertdialog" aria-live="assertive" aria-hidden="true">
+      <div class="protection-card">
+        <p class="protection-kicker">Travessia Studio • Acervo Protegido</p>
+        <p class="protection-message">Visualização pausada para proteção do acervo</p>
+        <p class="protection-sub">
+          A galeria entra em modo de proteção automática quando a janela perde foco ou outra aba é
+          selecionada.
+        </p>
+        <button type="button" id="btn-resume-visit" class="protection-resume-btn">
+          Retomar visita
+        </button>
+      </div>
+    </div>
+
+    <!-- Aviso sutil ao bloquear atalhos de inspeção/cópia -->
+    <div id="security-toast" role="status" aria-live="polite">
+      Acervo protegido — cópia e salvamento desativados
+    </div>
+
+    <!-- Tela de carregamento inicial -->
+    <div id="loading-overlay">
+      <p class="loading-title">Travessia Studio</p>
+      <p class="loading-sub" id="loading-status">Preparando a sala expositiva da Série Paó…</p>
+    </div>
+
+    <script type="module">
+      (async () => {
+        /* =====================================================================
+         * 1. CONFIGURAÇÃO EDITORIAL E ACERVO (Edite facilmente aqui)
+         * ===================================================================== */
+        const CONFIG = {
+          STUDIO_NAME: 'Travessia Studio',
+          ARTIST_NAME: 'Augusto Jr',
+          CATALOG_URL: 'https://seu-catalogo-externo.com.br',
+          CONTACT_EMAIL: 'contato@travessiastudio.com.br',
+          WATERMARK_TEXT: 'Travessia Studio • Acervo Protegido',
+          CLICK_THRESHOLD_PX: 5,
+          MIN_PITCH_RAD: -0.58,
+          MAX_PITCH_RAD: 0.72,
+          ROOM_APOTHEM: 5.4,
+          ROOM_HEIGHT: 4.35,
+          EYE_HEIGHT: 1.62,
+          ARTWORK_CENTER_Y: 1.72,
+          INSPECT_DISTANCE: 2.58,
+          FRAME_BAR_THICKNESS: 0.032,
+          PASSE_PARTOUT_MARGIN: 0.14,
+        };
+
+        const ARTWORKS = [
+          {
+            id: 'pao-01',
+            number: '01',
+            title: 'Paó I — O Barro e a Nascente',
+            series: 'Série Paó',
+            technique: 'Impressão Fine Art em Couché 300g mate',
+            dimensions: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
+            year: '2024',
+            orientation: 'portrait',
+            aspectRatio: 3 / 4,
+            catalogSlug: '/obra/pao-01-o-barro-e-a-nascente',
+            curatorialText:
+              'Registro inaugural da Série Paó, dedicado à fronteira silenciosa entre o barro úmido de margem e a água de nascente. As camadas de ocre e terra crua revelam o tempo geológico e a escuta paciente dos territórios ribeirinhos, onde matéria e memória sedimentam juntas.',
+            palette: {
+              skyTop: '#d7cab3',
+              skyBottom: '#bfa584',
+              earthMain: '#8e5a3b',
+              earthDeep: '#4b2f21',
+              water: '#24303a',
+              accent: '#e6d8be',
+            },
+            motif: 'strata-spring',
+          },
+          {
+            id: 'pao-02',
+            number: '02',
+            title: 'Paó II — Travessia do Rio Seco',
+            series: 'Série Paó',
+            technique: 'Impressão Fine Art em Couché 300g mate',
+            dimensions: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
+            year: '2024',
+            orientation: 'landscape',
+            aspectRatio: 4 / 3,
+            catalogSlug: '/obra/pao-02-travessia-do-rio-seco',
+            curatorialText:
+              'Em formato panorâmico, o leito estiado desenha um sulco sinuoso sobre a planície mineral. Mais do que ausência d’água, o traço seco registra a permanência dos caminhos antigos percorridos a pé entre roças, veredas e pontos de descanso.',
+            palette: {
+              skyTop: '#e3d8c2',
+              skyBottom: '#ccb899',
+              earthMain: '#9d7651',
+              earthDeep: '#4c3829',
+              water: '#614a39',
+              accent: '#f0e6d2',
+            },
+            motif: 'dry-river',
+          },
+          {
+            id: 'pao-03',
+            number: '03',
+            title: 'Paó III — Memória da Taipa',
+            series: 'Série Paó',
+            technique: 'Impressão Fine Art em Couché 300g mate',
+            dimensions: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
+            year: '2025',
+            orientation: 'portrait',
+            aspectRatio: 3 / 4,
+            catalogSlug: '/obra/pao-03-memoria-da-taipa',
+            curatorialText:
+              'Estudo de luz rasante sobre parede de terra batida. Cada faixa horizontal conserva o gesto coletivo das mãos que socaram o barro, transformando a arquitetura vernacular em um arquivo tátil de abrigo, calor e pertencimento.',
+            palette: {
+              skyTop: '#dfd2ba',
+              skyBottom: '#c4ab89',
+              earthMain: '#9a6845',
+              earthDeep: '#563928',
+              water: '#332720',
+              accent: '#efe6d6',
+            },
+            motif: 'taipa-wall',
+          },
+          {
+            id: 'pao-04',
+            number: '04',
+            title: 'Paó IV — Trama do Silêncio',
+            series: 'Série Paó',
+            technique: 'Impressão Fine Art em Couché 300g mate',
+            dimensions: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
+            year: '2025',
+            orientation: 'landscape',
+            aspectRatio: 4 / 3,
+            catalogSlug: '/obra/pao-04-trama-do-silencio',
+            curatorialText:
+              'Inspirada nos trançados de fibras naturais e palha tingida em pigmento vegetal, a composição tensiona ritmo e pausa. A geometria orgânica emerge sem rigidez industrial, respeitando a respiração própria da fibra colhida na estação certa.',
+            palette: {
+              skyTop: '#e7dfd0',
+              skyBottom: '#d4c6ae',
+              earthMain: '#7d5b3e',
+              earthDeep: '#2e2620',
+              water: '#4f3e2f',
+              accent: '#f4eee2',
+            },
+            motif: 'woven-fiber',
+          },
+          {
+            id: 'pao-05',
+            number: '05',
+            title: 'Paó V — Luz Zenital sobre o Quintal',
+            series: 'Série Paó',
+            technique: 'Impressão Fine Art em Couché 300g mate',
+            dimensions: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
+            year: '2025',
+            orientation: 'portrait',
+            aspectRatio: 3 / 4,
+            catalogSlug: '/obra/pao-05-luz-zenital-sobre-o-quintal',
+            curatorialText:
+              'Ao meio-dia, um feixe oblíquo recorta a penumbra do terreiro interno. Entre o silêncio da sombra fria e a reverberação quente do chão de terra batida, a obra investiga o intervalo suspenso que antecede a chuva de fim de tarde.',
+            palette: {
+              skyTop: '#2a2420',
+              skyBottom: '#43372f',
+              earthMain: '#b88959',
+              earthDeep: '#1d1917',
+              water: '#735339',
+              accent: '#f3e5c8',
+            },
+            motif: 'zenithal-shaft',
+          },
+          {
+            id: 'pao-06',
+            number: '06',
+            title: 'Paó VI — Horizonte de Cinza e Ocre',
+            series: 'Série Paó',
+            technique: 'Impressão Fine Art em Couché 300g mate',
+            dimensions: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
+            year: '2026',
+            orientation: 'landscape',
+            aspectRatio: 4 / 3,
+            catalogSlug: '/obra/pao-06-horizonte-de-cinza-e-ocre',
+            curatorialText:
+              'Encerramento do ciclo expositivo: quando a luz baixa acende os tons de cinza mineral no céu e aprofunda o ocre das chapadas distantes. Uma meditação visual sobre distância, escuta territorial e a delicadeza do que permanece fora de quadro.',
+            palette: {
+              skyTop: '#8e969c',
+              skyBottom: '#c9beb0',
+              earthMain: '#8c5334',
+              earthDeep: '#2b2421',
+              water: '#4f453e',
+              accent: '#ebe3d5',
+            },
+            motif: 'dusk-ridge',
+          },
+        ];
+
+        /* =====================================================================
+         * 2. REFERÊNCIAS DOM & LINKS CONFIGURÁVEIS
+         * ===================================================================== */
+        const bodyEl = document.body;
+        const stageEl = document.getElementById('gallery-stage');
+        const mountEl = document.getElementById('webgl-mount');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const loadingStatus = document.getElementById('loading-status');
+        const hoverLabel = document.getElementById('hover-label');
+        const hoverLabelSeries = document.getElementById('hover-label-series');
+        const hoverLabelTitle = document.getElementById('hover-label-title');
+
+        const panelEl = document.getElementById('curatorial-panel');
+        const panelCanvas = document.getElementById('panel-artwork-canvas');
+        const panelIndex = document.getElementById('panel-index');
+        const panelSeriesLine = document.getElementById('panel-series-line');
+        const panelTitle = document.getElementById('panel-title');
+        const specSeries = document.getElementById('spec-series');
+        const specTechnique = document.getElementById('spec-technique');
+        const specDimensions = document.getElementById('spec-dimensions');
+        const specYear = document.getElementById('spec-year');
+        const panelCuratorialText = document.getElementById('panel-curatorial-text');
+        const panelCatalogLink = document.getElementById('panel-catalog-link');
+        const topCatalogLink = document.getElementById('top-catalog-link');
+
+        const btnPanelCloseX = document.getElementById('btn-panel-close-x');
+        const btnBackGallery = document.getElementById('btn-back-gallery');
+
+        const privacyModal = document.getElementById('privacy-modal');
+        const btnOpenPrivacy = document.getElementById('btn-open-privacy');
+        const btnClosePrivacy = document.getElementById('btn-close-privacy');
+        const btnClosePrivacyX = document.getElementById('btn-close-privacy-x');
+        const privacyContactEmail = document.getElementById('privacy-contact-email');
+
+        const protectionVeil = document.getElementById('protection-veil');
+        const btnResumeVisit = document.getElementById('btn-resume-visit');
+        const securityToast = document.getElementById('security-toast');
+
+        topCatalogLink.href = CONFIG.CATALOG_URL;
+        panelCatalogLink.href = CONFIG.CATALOG_URL;
+        privacyContactEmail.href = `mailto:${CONFIG.CONTACT_EMAIL}`;
+        privacyContactEmail.textContent = CONFIG.CONTACT_EMAIL;
+
+        /* =====================================================================
+         * 3. PROTEÇÃO DE MATERIAL SENSÍVEL, DIREITOS AUTORAIS & BLUR
+         * ===================================================================== */
+        let toastTimer = null;
+        function showSecurityToast(message) {
+          securityToast.textContent = message;
+          securityToast.classList.add('is-visible');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            securityToast.classList.remove('is-visible');
+          }, 2400);
+        }
+
+        function setProtectionPaused(paused) {
+          if (paused) {
+            stageEl.classList.add('is-protected-blur');
+            protectionVeil.classList.add('is-active');
+            protectionVeil.setAttribute('aria-hidden', 'false');
+            bodyEl.dataset.galleryState = 'paused';
+          } else {
+            stageEl.classList.remove('is-protected-blur');
+            protectionVeil.classList.remove('is-active');
+            protectionVeil.setAttribute('aria-hidden', 'true');
+            bodyEl.dataset.galleryState = activeArtwork ? 'inspecting' : 'exploring';
+          }
+        }
+
+        document.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          showSecurityToast('Menu de contexto desativado para proteção do acervo');
+        });
+
+        document.addEventListener('dragstart', (e) => {
+          e.preventDefault();
+        });
+
+        document.addEventListener('copy', (e) => {
+          e.preventDefault();
+          showSecurityToast('Cópia desativada — acervo protegido pela Lei 9.610/98');
+        });
+
+        window.addEventListener('keydown', (e) => {
+          const key = (e.key || '').toLowerCase();
+          const mod = e.ctrlKey || e.metaKey;
+
+          const blocked =
+            key === 'f12' ||
+            key === 'printscreen' ||
+            (mod && (key === 's' || key === 'u' || key === 'p' || key === 'c')) ||
+            (mod && e.shiftKey && (key === 'i' || key === 'j' || key === 'c'));
+
+          if (blocked) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (key === 'printscreen') {
+              setProtectionPaused(true);
+            }
+            showSecurityToast('Ação bloqueada para proteção do acervo');
+            return;
+          }
+
+          if (key === 'escape') {
+            if (privacyModal.classList.contains('is-open')) {
+              closePrivacyModal();
+            } else if (activeArtwork) {
+              closeCuratorialPanel();
+            }
+          }
+        });
+
+        window.addEventListener('blur', () => {
+          setProtectionPaused(true);
+        });
+
+        window.addEventListener('focus', () => {
+          if (!document.hidden) {
+            setProtectionPaused(false);
+          }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            setProtectionPaused(true);
+          } else if (document.hasFocus()) {
+            setProtectionPaused(false);
+          }
+        });
+
+        btnResumeVisit.addEventListener('click', () => {
+          setProtectionPaused(false);
+        });
+
+        /* =====================================================================
+         * 4. MODAL LGPD & DIREITOS AUTORAIS
+         * ===================================================================== */
+        function openPrivacyModal() {
+          privacyModal.classList.add('is-open');
+          privacyModal.setAttribute('aria-hidden', 'false');
+          btnClosePrivacy.focus();
+        }
+
+        function closePrivacyModal() {
+          privacyModal.classList.remove('is-open');
+          privacyModal.setAttribute('aria-hidden', 'true');
+          btnOpenPrivacy.focus();
+        }
+
+        btnOpenPrivacy.addEventListener('click', openPrivacyModal);
+        btnClosePrivacy.addEventListener('click', closePrivacyModal);
+        btnClosePrivacyX.addEventListener('click', closePrivacyModal);
+        privacyModal.addEventListener('click', (e) => {
+          if (e.target === privacyModal) closePrivacyModal();
+        });
+
+        /* =====================================================================
+         * 5. GERADOR PROCEDURAL DE OBRAS (HTML5 CANVAS — SÉRIE PAÓ)
+         * ===================================================================== */
+        function mulberry32(seed) {
+          let t = seed >>> 0;
+          return () => {
+            t += 0x6d2b79f5;
+            let r = Math.imul(t ^ (t >>> 15), 1 | t);
+            r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+            return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+
+        function drawArtworkToCanvas(canvas, artwork, options = {}) {
+          const { withWatermark = false } = options;
+          const ctx = canvas.getContext('2d');
+          const w = canvas.width;
+          const h = canvas.height;
+          const p = artwork.palette;
+          const seed = artwork.id.split('').reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 17);
+          const rand = mulberry32(seed);
+
+          // Fundo papel fine-art quente
+          ctx.fillStyle = '#f2ede3';
+          ctx.fillRect(0, 0, w, h);
+
+          // Área fotográfica/pictórica com fina margem interna editorial para título e numeração
+          const padX = Math.round(w * 0.05);
+          const padTop = Math.round(h * 0.05);
+          const footerBand = Math.round(h * 0.115);
+          const imgX = padX;
+          const imgY = padTop;
+          const imgW = w - padX * 2;
+          const imgH = h - padTop - footerBand;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(imgX, imgY, imgW, imgH);
+          ctx.clip();
+
+          // Base atmosférica de céu/fundo
+          const bgGrad = ctx.createLinearGradient(0, imgY, 0, imgY + imgH);
+          bgGrad.addColorStop(0, p.skyTop);
+          bgGrad.addColorStop(0.55, p.skyBottom);
+          bgGrad.addColorStop(1, p.earthDeep);
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(imgX, imgY, imgW, imgH);
+
+          // Composições autorais distintas por obra da Série Paó
+          if (artwork.motif === 'strata-spring') {
+            // Camadas geológicas de barro ocre encontrando espelho d'água escuro
+            for (let i = 0; i < 9; i++) {
+              const yBase = imgY + imgH * (0.2 + i * 0.068);
+              ctx.beginPath();
+              ctx.moveTo(imgX, yBase);
+              for (let x = 0; x <= imgW; x += 24) {
+                const wave =
+                  Math.sin((x / imgW) * Math.PI * (2 + (i % 3)) + i * 0.9) * (10 + i * 2) +
+                  Math.cos((x / imgW) * Math.PI * 5 + i) * 4;
+                ctx.lineTo(imgX + x, yBase + wave);
+              }
+              ctx.lineTo(imgX + imgW, imgY + imgH);
+              ctx.lineTo(imgX, imgY + imgH);
+              ctx.closePath();
+              ctx.fillStyle = i % 2 === 0 ? p.earthMain : p.earthDeep;
+              ctx.globalAlpha = 0.22 + i * 0.06;
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            // Espelho d'água da nascente no terço inferior
+            const waterY = imgY + imgH * 0.67;
+            const waterGrad = ctx.createLinearGradient(0, waterY, 0, imgY + imgH);
+            waterGrad.addColorStop(0, p.water);
+            waterGrad.addColorStop(1, '#141a20');
+            ctx.fillStyle = waterGrad;
+            ctx.fillRect(imgX, waterY, imgW, imgY + imgH - waterY);
+
+            // Reflexo luminoso vertical na água
+            const reflGrad = ctx.createRadialGradient(
+              imgX + imgW * 0.52,
+              waterY + imgH * 0.14,
+              imgW * 0.02,
+              imgX + imgW * 0.52,
+              waterY + imgH * 0.14,
+              imgW * 0.36
+            );
+            reflGrad.addColorStop(0, 'rgba(235, 222, 196, 0.45)');
+            reflGrad.addColorStop(1, 'rgba(235, 222, 196, 0)');
+            ctx.fillStyle = reflGrad;
+            ctx.fillRect(imgX, waterY, imgW, imgH * 0.35);
+          } else if (artwork.motif === 'dry-river') {
+            // Planície mineral e leito sinuoso de rio seco
+            const horizonY = imgY + imgH * 0.38;
+            const groundGrad = ctx.createLinearGradient(0, horizonY, 0, imgY + imgH);
+            groundGrad.addColorStop(0, p.earthMain);
+            groundGrad.addColorStop(0.55, '#7e5c3e');
+            groundGrad.addColorStop(1, p.earthDeep);
+            ctx.fillStyle = groundGrad;
+            ctx.fillRect(imgX, horizonY, imgW, imgY + imgH - horizonY);
+
+            // Cadeia sutil de chapadas no horizonte
+            ctx.beginPath();
+            ctx.moveTo(imgX, horizonY + 8);
+            ctx.lineTo(imgX + imgW * 0.22, horizonY - imgH * 0.06);
+            ctx.lineTo(imgX + imgW * 0.56, horizonY - imgH * 0.045);
+            ctx.lineTo(imgX + imgW * 0.78, horizonY - imgH * 0.075);
+            ctx.lineTo(imgX + imgW, horizonY + 4);
+            ctx.lineTo(imgX + imgW, horizonY + 24);
+            ctx.lineTo(imgX, horizonY + 24);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(118, 92, 69, 0.58)';
+            ctx.fill();
+
+            // Traçado curvo do leito seco em perspectiva
+            ctx.beginPath();
+            ctx.moveTo(imgX + imgW * 0.54, horizonY + 4);
+            ctx.bezierCurveTo(
+              imgX + imgW * 0.38,
+              imgY + imgH * 0.56,
+              imgX + imgW * 0.78,
+              imgY + imgH * 0.72,
+              imgX + imgW * 0.28,
+              imgY + imgH
+            );
+            ctx.lineTo(imgX + imgW * 0.58, imgY + imgH);
+            ctx.bezierCurveTo(
+              imgX + imgW * 0.9,
+              imgY + imgH * 0.73,
+              imgX + imgW * 0.5,
+              imgY + imgH * 0.56,
+              imgX + imgW * 0.58,
+              horizonY + 4
+            );
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(232, 217, 192, 0.42)';
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(58, 39, 27, 0.45)';
+            ctx.lineWidth = Math.max(2, w * 0.004);
+            ctx.stroke();
+          } else if (artwork.motif === 'taipa-wall') {
+            // Estudo macro de parede de taipa de pilão sob luz lateral
+            const bands = 14;
+            const bandH = imgH / bands;
+            for (let i = 0; i < bands; i++) {
+              const by = imgY + i * bandH;
+              const shade = (rand() - 0.5) * 26;
+              ctx.fillStyle = `rgb(${168 + shade}, ${126 + shade * 0.8}, ${92 + shade * 0.6})`;
+              ctx.fillRect(imgX, by, imgW, bandH + 1);
+
+              // Linha de compactação entre camadas
+              ctx.fillStyle = 'rgba(54, 34, 22, 0.28)';
+              ctx.fillRect(imgX, by, imgW, Math.max(2, bandH * 0.07));
+              ctx.fillStyle = 'rgba(244, 232, 211, 0.2)';
+              ctx.fillRect(imgX, by + Math.max(2, bandH * 0.07), imgW, Math.max(2, bandH * 0.05));
+            }
+            // Feixe diagonal de luz solar da tarde
+            const sunGrad = ctx.createLinearGradient(imgX, imgY, imgX + imgW, imgY + imgH * 0.8);
+            sunGrad.addColorStop(0, 'rgba(255, 245, 224, 0.34)');
+            sunGrad.addColorStop(0.55, 'rgba(255, 245, 224, 0.06)');
+            sunGrad.addColorStop(1, 'rgba(34, 22, 15, 0.48)');
+            ctx.fillStyle = sunGrad;
+            ctx.fillRect(imgX, imgY, imgW, imgH);
+          } else if (artwork.motif === 'woven-fiber') {
+            // Trama geométrica ancestral em fibras naturais e pigmento carvão
+            ctx.fillStyle = '#ddd1bc';
+            ctx.fillRect(imgX, imgY, imgW, imgH);
+
+            const cols = 18;
+            const rows = 14;
+            const cellW = imgW / cols;
+            const cellH = imgH / rows;
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                const cx = imgX + c * cellW;
+                const cy = imgY + r * cellH;
+                const parity = (r + c) % 2 === 0;
+                const bandAccent = Math.abs(r - rows / 2) < 2.2 || Math.abs(c - cols / 2) < 2.2;
+                ctx.fillStyle = bandAccent
+                  ? parity
+                    ? 'rgba(46, 38, 32, 0.82)'
+                    : 'rgba(139, 93, 59, 0.68)'
+                  : parity
+                    ? 'rgba(155, 124, 89, 0.42)'
+                    : 'rgba(242, 234, 218, 0.65)';
+                const inset = Math.min(cellW, cellH) * 0.1;
+                ctx.fillRect(cx + inset, cy + inset, cellW - inset * 2, cellH - inset * 2);
+              }
+            }
+            // Moldura interna sutil de respiro na trama
+            ctx.strokeStyle = 'rgba(46, 38, 32, 0.35)';
+            ctx.lineWidth = Math.max(3, w * 0.006);
+            ctx.strokeRect(imgX + imgW * 0.08, imgY + imgH * 0.1, imgW * 0.84, imgH * 0.8);
+          } else if (artwork.motif === 'zenithal-shaft') {
+            // Chiaroscuro de luz zenital cortando um pátio interno de barro
+            ctx.fillStyle = '#201c19';
+            ctx.fillRect(imgX, imgY, imgW, imgH);
+
+            // Parede em penumbra à esquerda
+            ctx.fillStyle = '#332b25';
+            ctx.fillRect(imgX, imgY, imgW * 0.44, imgH * 0.78);
+
+            // Feixe zenital diagonal luminoso
+            ctx.beginPath();
+            ctx.moveTo(imgX + imgW * 0.56, imgY);
+            ctx.lineTo(imgX + imgW * 0.94, imgY);
+            ctx.lineTo(imgX + imgW * 0.62, imgY + imgH);
+            ctx.lineTo(imgX + imgW * 0.16, imgY + imgH);
+            ctx.closePath();
+            const beamGrad = ctx.createLinearGradient(imgX + imgW * 0.7, imgY, imgX + imgW * 0.3, imgY + imgH);
+            beamGrad.addColorStop(0, 'rgba(246, 231, 198, 0.92)');
+            beamGrad.addColorStop(0.58, 'rgba(196, 148, 96, 0.72)');
+            beamGrad.addColorStop(1, 'rgba(130, 86, 52, 0.42)');
+            ctx.fillStyle = beamGrad;
+            ctx.fill();
+
+            // Piso de terra no terço inferior
+            ctx.fillStyle = 'rgba(28, 22, 18, 0.55)';
+            ctx.fillRect(imgX, imgY + imgH * 0.78, imgW, imgH * 0.22);
+          } else {
+            // Horizonte de Cinza e Ocre (dusk-ridge)
+            const ridgeY = imgY + imgH * 0.56;
+            const layers = [
+              { y: ridgeY - imgH * 0.06, amp: 24, color: 'rgba(130, 114, 102, 0.65)' },
+              { y: ridgeY + imgH * 0.02, amp: 18, color: 'rgba(140, 83, 52, 0.85)' },
+              { y: ridgeY + imgH * 0.14, amp: 12, color: 'rgba(69, 44, 33, 0.94)' },
+              { y: ridgeY + imgH * 0.26, amp: 8, color: '#211c19' },
+            ];
+            layers.forEach((layer, idx) => {
+              ctx.beginPath();
+              ctx.moveTo(imgX, layer.y);
+              for (let x = 0; x <= imgW; x += 20) {
+                const yOff =
+                  Math.sin((x / imgW) * Math.PI * (1.8 + idx * 0.7) + idx * 1.4) * layer.amp +
+                  Math.cos((x / imgW) * Math.PI * 3.6) * (layer.amp * 0.35);
+                ctx.lineTo(imgX + x, layer.y + yOff);
+              }
+              ctx.lineTo(imgX + imgW, imgY + imgH);
+              ctx.lineTo(imgX, imgY + imgH);
+              ctx.closePath();
+              ctx.fillStyle = layer.color;
+              ctx.fill();
+            });
+          }
+
+          // Textura fotográfica de grão fino e vinheta sutil de impressão Fine Art
+          const grainCount = Math.min(4200, Math.floor((imgW * imgH) / 140));
+          for (let i = 0; i < grainCount; i++) {
+            const gx = imgX + rand() * imgW;
+            const gy = imgY + rand() * imgH;
+            ctx.fillStyle = rand() > 0.5 ? 'rgba(255, 250, 240, 0.07)' : 'rgba(22, 18, 15, 0.08)';
+            ctx.fillRect(gx, gy, 1.4, 1.4);
+          }
+
+          const vignette = ctx.createRadialGradient(
+            imgX + imgW * 0.5,
+            imgY + imgH * 0.48,
+            Math.min(imgW, imgH) * 0.28,
+            imgX + imgW * 0.5,
+            imgY + imgH * 0.5,
+            Math.max(imgW, imgH) * 0.78
+          );
+          vignette.addColorStop(0, 'rgba(0,0,0,0)');
+          vignette.addColorStop(1, 'rgba(20, 16, 13, 0.26)');
+          ctx.fillStyle = vignette;
+          ctx.fillRect(imgX, imgY, imgW, imgH);
+
+          // Marca d'água protetora no painel curatorial (renderizada diretamente nos pixels do canvas)
+          if (withWatermark) {
+            ctx.save();
+            ctx.translate(imgX + imgW / 2, imgY + imgH / 2);
+            ctx.rotate(-0.34);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const wmSize = Math.max(13, Math.round(Math.min(imgW, imgH) * 0.044));
+            ctx.font = `500 ${wmSize}px "Avenir Next", "Segoe UI", sans-serif`;
+            ctx.fillStyle = 'rgba(255, 252, 245, 0.28)';
+            const stepY = Math.max(76, Math.round(imgH * 0.28));
+            for (let row = -1; row <= 1; row++) {
+              ctx.fillText(CONFIG.WATERMARK_TEXT, 0, row * stepY);
+            }
+            ctx.restore();
+          }
+
+          ctx.restore();
+
+          // Linha fina de moldura interna da gravura
+          ctx.strokeStyle = 'rgba(26, 26, 26, 0.16)';
+          ctx.lineWidth = Math.max(1, w * 0.0018);
+          ctx.strokeRect(imgX, imgY, imgW, imgH);
+
+          // Legenda editorial discreta em duas linhas na base da prancha (zero colisão em retrato ou paisagem)
+          const titleY = imgY + imgH + Math.round(footerBand * 0.36);
+          const metaY = imgY + imgH + Math.round(footerBand * 0.70);
+          const titleFontSize = Math.max(11, Math.round(Math.min(w, h) * 0.027));
+          const numFontSize = Math.max(9, Math.round(Math.min(w, h) * 0.019));
+
+          ctx.fillStyle = '#25211d';
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'left';
+          ctx.font = `600 ${titleFontSize}px Georgia, serif`;
+          ctx.fillText(artwork.title, imgX, titleY);
+
+          ctx.fillStyle = '#6f675e';
+          ctx.textAlign = 'left';
+          ctx.font = `500 ${numFontSize}px "Avenir Next", sans-serif`;
+          ctx.fillText(`${artwork.series}  ·  Edição ${artwork.number}/06  ·  ${artwork.year}`, imgX, metaY);
+        }
+
+        function renderProtectedPanelCanvas(artwork) {
+          const maxCssW = Math.min(370, window.innerWidth - 76);
+          const cssW = artwork.orientation === 'portrait' ? Math.min(285, maxCssW) : maxCssW;
+          const cssH = Math.round(cssW / artwork.aspectRatio);
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+          panelCanvas.style.width = `${cssW}px`;
+          panelCanvas.style.height = `${cssH}px`;
+          panelCanvas.width = Math.round(cssW * dpr);
+          panelCanvas.height = Math.round(cssH * dpr);
+
+          drawArtworkToCanvas(panelCanvas, artwork, { withWatermark: true });
+        }
+
+        /* =====================================================================
+         * 6. IMPORTAÇÃO DO THREE.JS VIA CDN E INICIALIZAÇÃO 3D
+         * ===================================================================== */
+        let THREE;
+        let RoomEnvironment;
+        try {
+          THREE = await import(
+            /* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'
+          );
+          const envMod = await import(
+            /* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js'
+          );
+          RoomEnvironment = envMod.RoomEnvironment;
+        } catch (err) {
+          console.error('Falha ao carregar Three.js via CDN:', err);
+          loadingStatus.textContent =
+            'Não foi possível carregar o motor 3D (Three.js CDN). Verifique sua conexão e recarregue.';
+          return;
+        }
+
+        // Detecção de software WebGL (SwiftShader/llvmpipe) para manter performance sem travamentos
+        const isSoftwareGl = (() => {
+          try {
+            const probe = document.createElement('canvas');
+            const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+            if (!gl) return true;
+            const ext = gl.getExtension('WEBGL_debug_renderer_info');
+            const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+            const gpu = String(gl.getParameter(param) || '');
+            gl.getExtension('WEBGL_lose_context')?.loseContext();
+            return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+          } catch {
+            return true;
+          }
+        })();
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#221f1d');
+        scene.fog = new THREE.Fog('#cfc5ad', 11, 24);
+
+        const camera = new THREE.PerspectiveCamera(
+          64,
+          window.innerWidth / window.innerHeight,
+          0.1,
+          45
+        );
+        camera.position.set(0, CONFIG.EYE_HEIGHT, 0);
+        camera.rotation.order = 'YXZ';
+
+        const renderer = new THREE.WebGLRenderer({
+          antialias: !isSoftwareGl,
+          powerPreference: 'high-performance',
+        });
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 0.96;
+        renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = !isSoftwareGl;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        mountEl.appendChild(renderer.domElement);
+
+        // Ambiente PBR procedural (RoomEnvironment) para reflexos realistas em molduras e metais
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        const envTex = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+        scene.environment = envTex;
+        pmremGenerator.dispose();
+
+        const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+        /* =====================================================================
+         * 7. TEXTURAS PROCEDURAIS DA ARQUITETURA (TAIPA #E5DEC9 & PISO #221F1D)
+         * ===================================================================== */
+        function createTaipaTextures() {
+          const size = 512;
+          const colorCanvas = document.createElement('canvas');
+          colorCanvas.width = size;
+          colorCanvas.height = size;
+          const cCtx = colorCanvas.getContext('2d');
+
+          const bumpCanvas = document.createElement('canvas');
+          bumpCanvas.width = size;
+          bumpCanvas.height = size;
+          const bCtx = bumpCanvas.getContext('2d');
+
+          const rand = mulberry32(4049);
+
+          // Base de taipa clara / terra suave (#E5DEC9) com riqueza tátil
+          cCtx.fillStyle = '#e5dec9';
+          cCtx.fillRect(0, 0, size, size);
+          bCtx.fillStyle = '#808080';
+          bCtx.fillRect(0, 0, size, size);
+
+          // Camadas horizontais orgânicas de terra socada (taipa de pilão)
+          for (let y = 0; y < size; y += 8) {
+            const delta = (rand() - 0.5) * 18;
+            const r = Math.round(224 + delta);
+            const g = Math.round(215 + delta * 0.9);
+            const b = Math.round(191 + delta * 0.8);
+            cCtx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.58)`;
+            cCtx.fillRect(0, y, size, 8 + rand() * 6);
+
+            const bumpVal = Math.round(128 + (rand() - 0.5) * 38);
+            bCtx.fillStyle = `rgba(${bumpVal}, ${bumpVal}, ${bumpVal}, 0.54)`;
+            bCtx.fillRect(0, y, size, 6);
+          }
+
+          // Microtextura mineral e fibras naturais da taipa
+          for (let i = 0; i < 8500; i++) {
+            const x = rand() * size;
+            const y = rand() * size;
+            const s = 1 + rand() * 2.4;
+            const light = rand() > 0.52;
+            cCtx.fillStyle = light ? 'rgba(244, 237, 221, 0.22)' : 'rgba(154, 134, 106, 0.22)';
+            cCtx.fillRect(x, y, s, s);
+
+            bCtx.fillStyle = light ? 'rgba(192, 192, 192, 0.28)' : 'rgba(68, 68, 68, 0.28)';
+            bCtx.fillRect(x, y, s, s);
+          }
+
+          const map = new THREE.CanvasTexture(colorCanvas);
+          map.colorSpace = THREE.SRGBColorSpace;
+          map.wrapS = map.wrapT = THREE.RepeatWrapping;
+          map.repeat.set(1.2, 1.4);
+          map.anisotropy = maxAniso;
+
+          const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+          bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+          bumpMap.repeat.set(1.2, 1.4);
+          bumpMap.anisotropy = maxAniso;
+
+          return { map, bumpMap };
+        }
+
+        function createFloorTextures() {
+          const size = 512;
+          const colorCanvas = document.createElement('canvas');
+          colorCanvas.width = size;
+          colorCanvas.height = size;
+          const cCtx = colorCanvas.getContext('2d');
+
+          const bumpCanvas = document.createElement('canvas');
+          bumpCanvas.width = size;
+          bumpCanvas.height = size;
+          const bCtx = bumpCanvas.getContext('2d');
+
+          const rand = mulberry32(9187);
+
+          // Piso escuro fosco (#221F1D) 100% seamless (wrap toroidal sem emendas)
+          cCtx.fillStyle = '#221f1d';
+          cCtx.fillRect(0, 0, size, size);
+          bCtx.fillStyle = '#808080';
+          bCtx.fillRect(0, 0, size, size);
+
+          for (let i = 0; i < 36; i++) {
+            const cx = rand() * size;
+            const cy = rand() * size;
+            const rad = 42 + rand() * 88;
+            const lighter = rand() > 0.48;
+            const innerColor = lighter ? 'rgba(49, 44, 40, 0.20)' : 'rgba(18, 15, 13, 0.24)';
+            for (let ox = -1; ox <= 1; ox++) {
+              for (let oy = -1; oy <= 1; oy++) {
+                const gx = cx + ox * size;
+                const gy = cy + oy * size;
+                const grad = cCtx.createRadialGradient(gx, gy, 4, gx, gy, rad);
+                grad.addColorStop(0, innerColor);
+                grad.addColorStop(1, 'rgba(34, 31, 29, 0)');
+                cCtx.fillStyle = grad;
+                cCtx.beginPath();
+                cCtx.arc(gx, gy, rad, 0, Math.PI * 2);
+                cCtx.fill();
+              }
+            }
+          }
+
+          for (let i = 0; i < 4200; i++) {
+            const x = rand() * size;
+            const y = rand() * size;
+            const v = rand() > 0.5 ? 'rgba(60, 54, 49, 0.16)' : 'rgba(15, 13, 12, 0.18)';
+            cCtx.fillStyle = v;
+            cCtx.fillRect(x, y, 1.6, 1.6);
+            const bv = rand() > 0.5 ? 148 : 108;
+            bCtx.fillStyle = `rgba(${bv}, ${bv}, ${bv}, 0.25)`;
+            bCtx.fillRect(x, y, 1.8, 1.8);
+          }
+
+          const map = new THREE.CanvasTexture(colorCanvas);
+          map.colorSpace = THREE.SRGBColorSpace;
+          map.wrapS = map.wrapT = THREE.RepeatWrapping;
+          map.repeat.set(3.5, 3.5);
+          map.anisotropy = maxAniso;
+
+          const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+          bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+          bumpMap.repeat.set(3.5, 3.5);
+
+          return { map, bumpMap };
+        }
+
+        function createSoftShadowTexture() {
+          const canvas = document.createElement('canvas');
+          canvas.width = 128;
+          canvas.height = 128;
+          const ctx = canvas.getContext('2d');
+          const grad = ctx.createRadialGradient(64, 64, 18, 64, 64, 64);
+          grad.addColorStop(0, 'rgba(28, 22, 17, 0.34)');
+          grad.addColorStop(0.65, 'rgba(28, 22, 17, 0.14)');
+          grad.addColorStop(1, 'rgba(28, 22, 17, 0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 128, 128);
+          return new THREE.CanvasTexture(canvas);
+        }
+
+        function createPlaqueTexture(artwork) {
+          const canvas = document.createElement('canvas');
+          canvas.width = 256;
+          canvas.height = 128;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#f5f2ea';
+          ctx.fillRect(0, 0, 256, 128);
+          ctx.strokeStyle = 'rgba(26, 26, 26, 0.18)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(2, 2, 252, 124);
+
+          ctx.fillStyle = '#1a1a1a';
+          ctx.font = '600 18px Georgia, serif';
+          ctx.fillText(artwork.title.split('—')[0].trim(), 16, 40);
+          ctx.fillStyle = '#5c554c';
+          ctx.font = '400 13px "Avenir Next", sans-serif';
+          ctx.fillText(artwork.title.split('—')[1]?.trim() || artwork.series, 16, 66);
+          ctx.fillStyle = '#857d73';
+          ctx.font = '400 11px "Avenir Next", sans-serif';
+          ctx.fillText(`Augusto Jr · ${artwork.year}`, 16, 98);
+
+          const tex = new THREE.CanvasTexture(canvas);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = maxAniso;
+          return tex;
+        }
+
+        /* =====================================================================
+         * 8. CONSTRUÇÃO DA SALA DE EXPOSIÇÃO CIRCULAR / DODECAGONAL
+         * ===================================================================== */
+        const taipaTex = createTaipaTextures();
+        const floorTex = createFloorTextures();
+        const wallShadowTex = createSoftShadowTexture();
+
+        const wallMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          map: taipaTex.map,
+          bumpMap: taipaTex.bumpMap,
+          bumpScale: 0.022,
+          roughness: 0.93,
+          metalness: 0.0,
+        });
+
+        const floorMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          map: floorTex.map,
+          bumpMap: floorTex.bumpMap,
+          bumpScale: 0.012,
+          roughness: 0.88,
+          metalness: 0.04,
+        });
+
+        const baseboardMat = new THREE.MeshStandardMaterial({
+          color: '#191614',
+          roughness: 0.62,
+          metalness: 0.12,
+        });
+
+        const ceilingMat = new THREE.MeshStandardMaterial({
+          color: '#dfd7c3',
+          roughness: 0.95,
+          metalness: 0.0,
+        });
+
+        const bronzeInlayMat = new THREE.MeshStandardMaterial({
+          color: '#6e5c47',
+          roughness: 0.42,
+          metalness: 0.55,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1,
+        });
+
+        const trackBlackMat = new THREE.MeshStandardMaterial({
+          color: '#181615',
+          roughness: 0.38,
+          metalness: 0.45,
+        });
+
+        const roomGroup = new THREE.Group();
+        scene.add(roomGroup);
+
+        const SIDES = 12; // 12 baias planas formando uma rotunda orgânica circular/octogonal
+        const APOTHEM = CONFIG.ROOM_APOTHEM;
+        const ROOM_H = CONFIG.ROOM_HEIGHT;
+        const CIRCUMRADIUS = APOTHEM / Math.cos(Math.PI / SIDES);
+        const SEGMENT_WIDTH = 2 * APOTHEM * Math.tan(Math.PI / SIDES);
+
+        // Piso escuro fosco (#221F1D)
+        const floorGeo = new THREE.CircleGeometry(CIRCUMRADIUS + 0.25, 48);
+        const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+        floorMesh.rotation.x = -Math.PI / 2;
+        floorMesh.position.y = 0;
+        floorMesh.receiveShadow = true;
+        roomGroup.add(floorMesh);
+
+        // Anel arquitetônico discreto em bronze fosco no centro do piso
+        const outerFloorRing = new THREE.Mesh(
+          new THREE.RingGeometry(1.56, 1.6, 64),
+          bronzeInlayMat
+        );
+        outerFloorRing.rotation.x = -Math.PI / 2;
+        outerFloorRing.position.y = 0.008;
+        roomGroup.add(outerFloorRing);
+
+        const innerFloorRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.28, 0.305, 48),
+          bronzeInlayMat
+        );
+        innerFloorRing.rotation.x = -Math.PI / 2;
+        innerFloorRing.position.y = 0.008;
+        roomGroup.add(innerFloorRing);
+
+        // Paredes em taipa suave (#E5DEC9) + rodapé contínuo sem frestas + friso superior
+        const wallPanelGeo = new THREE.PlaneGeometry(SEGMENT_WIDTH + 0.05, ROOM_H);
+        const baseboardGeo = new THREE.BoxGeometry(SEGMENT_WIDTH + 0.08, 0.11, 0.05);
+        const pilasterGeo = new THREE.BoxGeometry(0.05, ROOM_H - 0.22, 0.03);
+        const corniceGeo = new THREE.BoxGeometry(SEGMENT_WIDTH + 0.08, 0.12, 0.09);
+
+        for (let i = 0; i < SIDES; i++) {
+          const theta = (i / SIDES) * Math.PI * 2;
+          const wallPivot = new THREE.Group();
+          wallPivot.position.set(Math.sin(theta) * APOTHEM, 0, -Math.cos(theta) * APOTHEM);
+          wallPivot.rotation.y = -theta;
+
+          const panel = new THREE.Mesh(wallPanelGeo, wallMat);
+          panel.position.y = ROOM_H / 2;
+          panel.receiveShadow = true;
+          wallPivot.add(panel);
+
+          const baseboard = new THREE.Mesh(baseboardGeo, baseboardMat);
+          baseboard.position.set(0, 0.055, 0.02);
+          wallPivot.add(baseboard);
+
+          const cornice = new THREE.Mesh(corniceGeo, ceilingMat);
+          cornice.position.set(0, ROOM_H - 0.06, 0.035);
+          wallPivot.add(cornice);
+
+          // Junta vertical arquitetônica sutil iniciando ACIMA do rodapé (zero fresta branca no canto)
+          const pilaster = new THREE.Mesh(pilasterGeo, ceilingMat);
+          pilaster.position.set(SEGMENT_WIDTH / 2, 0.11 + (ROOM_H - 0.22) / 2, 0.006);
+          wallPivot.add(pilaster);
+
+          roomGroup.add(wallPivot);
+        }
+
+        // Teto com óculo zenital difuso (anel periférico + sanca rebaixada + difusor luminoso)
+        const oculusRadius = 2.45;
+        const ceilingRing = new THREE.Mesh(
+          new THREE.RingGeometry(oculusRadius, CIRCUMRADIUS + 0.3, 48),
+          ceilingMat
+        );
+        ceilingRing.rotation.x = Math.PI / 2;
+        ceilingRing.position.y = ROOM_H;
+        roomGroup.add(ceilingRing);
+
+        // Tambor interno do óculo zenital
+        const oculusDrum = new THREE.Mesh(
+          new THREE.CylinderGeometry(oculusRadius, oculusRadius, 0.55, 48, 1, true),
+          new THREE.MeshStandardMaterial({
+            color: '#ebe4d3',
+            roughness: 0.9,
+            side: THREE.BackSide,
+          })
+        );
+        oculusDrum.position.y = ROOM_H + 0.275;
+        roomGroup.add(oculusDrum);
+
+        // Difusor zenital leitoso luminoso
+        const zenithalDiffuser = new THREE.Mesh(
+          new THREE.CircleGeometry(oculusRadius + 0.02, 48),
+          new THREE.MeshBasicMaterial({ color: '#fbf7ec' })
+        );
+        zenithalDiffuser.rotation.x = Math.PI / 2;
+        zenithalDiffuser.position.y = ROOM_H + 0.54;
+        roomGroup.add(zenithalDiffuser);
+
+        // Trilho circular suspenso de iluminação museológica
+        const lightTrackRadius = 3.25;
+        const trackY = ROOM_H - 0.36;
+        const trackRing = new THREE.Mesh(
+          new THREE.TorusGeometry(lightTrackRadius, 0.026, 12, 64),
+          trackBlackMat
+        );
+        trackRing.rotation.x = Math.PI / 2;
+        trackRing.position.y = trackY;
+        roomGroup.add(trackRing);
+
+        // Tirantes finos conectando o trilho ao teto
+        const rodGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.36, 8);
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+          const rod = new THREE.Mesh(rodGeo, trackBlackMat);
+          rod.position.set(
+            Math.sin(a) * lightTrackRadius,
+            trackY + 0.18,
+            -Math.cos(a) * lightTrackRadius
+          );
+          roomGroup.add(rod);
+        }
+
+        /* =====================================================================
+         * 9. ILUMINAÇÃO ZENITAL DIFUSA (PRESERVANDO O TOM QUENTE DA TAIPA #E5DEC9)
+         * ===================================================================== */
+        const hemiLight = new THREE.HemisphereLight('#f8efe0', '#2b2520', 0.78);
+        scene.add(hemiLight);
+
+        const zenithalKey = new THREE.DirectionalLight('#fff2dc', 0.72);
+        zenithalKey.position.set(1.2, ROOM_H + 3.2, 0.8);
+        if (!isSoftwareGl) {
+          zenithalKey.castShadow = true;
+          zenithalKey.shadow.mapSize.set(1024, 1024);
+          zenithalKey.shadow.camera.near = 1;
+          zenithalKey.shadow.camera.far = 16;
+          zenithalKey.shadow.camera.left = -7;
+          zenithalKey.shadow.camera.right = 7;
+          zenithalKey.shadow.camera.top = 7;
+          zenithalKey.shadow.camera.bottom = -7;
+          zenithalKey.shadow.bias = -0.0005;
+        }
+        scene.add(zenithalKey);
+
+        const oculusFill = new THREE.PointLight('#ffefd4', 1.85, 14, 1.45);
+        oculusFill.position.set(0, ROOM_H - 0.25, 0);
+        scene.add(oculusFill);
+
+        /* =====================================================================
+         * 10. DISTRIBUIÇÃO DOS 6 QUADROS DA SÉRIE PAÓ (MOLDURA, PASSE-PARTOUT)
+         * ===================================================================== */
+        const frameMat = new THREE.MeshStandardMaterial({
+          color: '#141312',
+          roughness: 0.42,
+          metalness: 0.18,
+        });
+
+        const passePartoutMat = new THREE.MeshStandardMaterial({
+          color: '#f6f4ef',
+          roughness: 0.92,
+          metalness: 0.0,
+        });
+
+        const backingMat = new THREE.MeshStandardMaterial({
+          color: '#201d1b',
+          roughness: 0.85,
+          metalness: 0.05,
+        });
+
+        const lampLensMat = new THREE.MeshBasicMaterial({ color: '#fff3d6' });
+
+        const interactables = [];
+        const artworkEntries = [];
+
+        function computeFrameMetrics(aspectRatio) {
+          const maxArtW = 1.48;
+          const maxArtH = 1.42;
+          let artWidth;
+          let artHeight;
+          if (aspectRatio >= 1) {
+            artWidth = maxArtW;
+            artHeight = artWidth / aspectRatio;
+            if (artHeight > maxArtH) {
+              artHeight = maxArtH;
+              artWidth = artHeight * aspectRatio;
+            }
+          } else {
+            artHeight = maxArtH;
+            artWidth = artHeight * aspectRatio;
+            if (artWidth > maxArtW) {
+              artWidth = maxArtW;
+              artHeight = artWidth / aspectRatio;
+            }
+          }
+          const matWidth = artWidth + CONFIG.PASSE_PARTOUT_MARGIN * 2;
+          const matHeight = artHeight + CONFIG.PASSE_PARTOUT_MARGIN * 2;
+          const outerWidth = matWidth + CONFIG.FRAME_BAR_THICKNESS * 2;
+          const outerHeight = matHeight + CONFIG.FRAME_BAR_THICKNESS * 2;
+          return { artWidth, artHeight, matWidth, matHeight, outerWidth, outerHeight };
+        }
+
+        function createTrackSpotlight(angleRad, targetPos) {
+          const spotGroup = new THREE.Group();
+          spotGroup.position.set(
+            Math.sin(angleRad) * lightTrackRadius,
+            trackY - 0.04,
+            -Math.cos(angleRad) * lightTrackRadius
+          );
+          // Yoke / suporte no trilho
+          const stem = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.015, 0.015, 0.09, 10),
+            trackBlackMat
+          );
+          stem.position.y = 0.02;
+          spotGroup.add(stem);
+
+          // Corpo cilíndrico da luminária direcionada à obra
+          const headGroup = new THREE.Group();
+          headGroup.position.y = -0.05;
+          const body = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.045, 0.052, 0.16, 16),
+            trackBlackMat
+          );
+          body.rotation.x = Math.PI / 2;
+          headGroup.add(body);
+
+          const lens = new THREE.Mesh(new THREE.CircleGeometry(0.042, 16), lampLensMat);
+          lens.position.z = 0.082;
+          headGroup.add(lens);
+
+          headGroup.lookAt(targetPos);
+          spotGroup.add(headGroup);
+          return spotGroup;
+        }
+
+        ARTWORKS.forEach((artwork, idx) => {
+          const angleRad = (idx / ARTWORKS.length) * Math.PI * 2;
+          const wallDist = APOTHEM - 0.035;
+          const pos = new THREE.Vector3(
+            Math.sin(angleRad) * wallDist,
+            CONFIG.ARTWORK_CENTER_Y,
+            -Math.cos(angleRad) * wallDist
+          );
+          const inwardNormal = new THREE.Vector3(-Math.sin(angleRad), 0, Math.cos(angleRad));
+
+          const metrics = computeFrameMetrics(artwork.aspectRatio);
+
+          // Textura procedural da obra em alta definição com proporção fiel
+          const texCanvas = document.createElement('canvas');
+          if (artwork.orientation === 'portrait') {
+            texCanvas.width = 768;
+            texCanvas.height = 1024;
+          } else {
+            texCanvas.width = 1024;
+            texCanvas.height = 768;
+          }
+          drawArtworkToCanvas(texCanvas, artwork, { withWatermark: false });
+
+          const artTexture = new THREE.CanvasTexture(texCanvas);
+          artTexture.colorSpace = THREE.SRGBColorSpace;
+          artTexture.anisotropy = maxAniso;
+
+          // Grupo composto (6+ partes distintas por quadro)
+          const frameGroup = new THREE.Group();
+          frameGroup.position.copy(pos);
+          frameGroup.rotation.y = -angleRad;
+
+          // 1. Sombra suave de contato atrás do quadro na parede de taipa
+          const shadowPlane = new THREE.Mesh(
+            new THREE.PlaneGeometry(metrics.outerWidth + 0.28, metrics.outerHeight + 0.28),
+            new THREE.MeshBasicMaterial({
+              map: wallShadowTex,
+              transparent: true,
+              depthWrite: false,
+              opacity: 0.72,
+            })
+          );
+          shadowPlane.position.z = 0.004;
+          frameGroup.add(shadowPlane);
+
+          // 2. Fundo estrutural da moldura
+          const frameDepth = 0.052;
+          const backingMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(metrics.outerWidth - 0.01, metrics.outerHeight - 0.01, 0.022),
+            backingMat
+          );
+          backingMesh.position.z = 0.016;
+          frameGroup.add(backingMesh);
+
+          // 3. Margem interna branca (passe-partout)
+          const matMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(metrics.matWidth, metrics.matHeight),
+            passePartoutMat
+          );
+          matMesh.position.z = 0.03;
+          frameGroup.add(matMesh);
+
+          // 4. Obra com MeshBasicMaterial (cores originais preservadas sem reflexo estourado)
+          const artMaterial = new THREE.MeshBasicMaterial({
+            map: artTexture,
+            toneMapped: false,
+          });
+          const artMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(metrics.artWidth, metrics.artHeight),
+            artMaterial
+          );
+          artMesh.position.z = 0.034;
+          frameGroup.add(artMesh);
+
+          // 5. Moldura fina preta em 4 réguas com relevo museológico real
+          const barT = CONFIG.FRAME_BAR_THICKNESS;
+          const topBar = new THREE.Mesh(
+            new THREE.BoxGeometry(metrics.outerWidth, barT, frameDepth),
+            frameMat
+          );
+          topBar.position.set(0, metrics.matHeight / 2 + barT / 2, frameDepth / 2 + 0.005);
+          frameGroup.add(topBar);
+
+          const bottomBar = new THREE.Mesh(
+            new THREE.BoxGeometry(metrics.outerWidth, barT, frameDepth),
+            frameMat
+          );
+          bottomBar.position.set(0, -(metrics.matHeight / 2 + barT / 2), frameDepth / 2 + 0.005);
+          frameGroup.add(bottomBar);
+
+          const leftBar = new THREE.Mesh(
+            new THREE.BoxGeometry(barT, metrics.matHeight, frameDepth),
+            frameMat
+          );
+          leftBar.position.set(-(metrics.matWidth / 2 + barT / 2), 0, frameDepth / 2 + 0.005);
+          frameGroup.add(leftBar);
+
+          const rightBar = new THREE.Mesh(
+            new THREE.BoxGeometry(barT, metrics.matHeight, frameDepth),
+            frameMat
+          );
+          rightBar.position.set(metrics.matWidth / 2 + barT / 2, 0, frameDepth / 2 + 0.005);
+          frameGroup.add(rightBar);
+
+          // 6. Etiqueta museológica discreta ao lado inferior direito do quadro
+          const plaqueTex = createPlaqueTexture(artwork);
+          const plaqueMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(0.24, 0.12, 0.008),
+            new THREE.MeshStandardMaterial({
+              map: plaqueTex,
+              roughness: 0.88,
+              metalness: 0.0,
+            })
+          );
+          plaqueMesh.position.set(
+            metrics.outerWidth / 2 + 0.19,
+            -metrics.outerHeight / 2 + 0.08,
+            0.008
+          );
+          frameGroup.add(plaqueMesh);
+
+          // Malha simplificada de colisão para Raycasting preciso (sem varrer a cena inteira)
+          const hitMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(metrics.outerWidth + 0.06, metrics.outerHeight + 0.06),
+            new THREE.MeshBasicMaterial({ visible: false })
+          );
+          hitMesh.position.z = 0.06;
+          hitMesh.userData = { artworkIndex: idx, artworkId: artwork.id };
+          frameGroup.add(hitMesh);
+
+          scene.add(frameGroup);
+          interactables.push(hitMesh);
+
+          // Luminária de trilho apontada para a obra
+          scene.add(createTrackSpotlight(angleRad, pos));
+
+          artworkEntries.push({
+            artwork,
+            index: idx,
+            angleRad,
+            position: pos,
+            normal: inwardNormal,
+            frameGroup,
+            hitMesh,
+            metrics,
+          });
+        });
+
+        /* =====================================================================
+         * 11. ESTADO DA CÂMERA 360°, TRANSIÇÕES SUAVES E RENDERIZAÇÃO SOB DEMANDA
+         * ===================================================================== */
+        let activeArtwork = null;
+        let hoveredEntry = null;
+
+        const camState = {
+          yaw: 0,
+          pitch: 0.02,
+          targetYaw: 0,
+          targetPitch: 0.02,
+          mode: 'exploring', // 'exploring' | 'inspecting' | 'returning'
+          posTarget: new THREE.Vector3(0, CONFIG.EYE_HEIGHT, 0),
+          quatTarget: new THREE.Quaternion(),
+        };
+
+        const _lookMat = new THREE.Matrix4();
+        const _lookTarget = new THREE.Vector3();
+        const _tangent = new THREE.Vector3();
+        const _up = new THREE.Vector3(0, 1, 0);
+        const _euler = new THREE.Euler(0, 0, 0, 'YXZ');
+
+        function clampPitch(value) {
+          return Math.max(CONFIG.MIN_PITCH_RAD, Math.min(CONFIG.MAX_PITCH_RAD, value));
+        }
+
+        function computeInspectCameraPose(entry) {
+          const isDesktopSplit = window.innerWidth >= 900;
+          const dist = isDesktopSplit ? CONFIG.INSPECT_DISTANCE : CONFIG.INSPECT_DISTANCE + 0.42;
+
+          // Posiciona a câmera diante da obra ao longo da normal da parede
+          camState.posTarget
+            .copy(entry.position)
+            .addScaledVector(entry.normal, dist);
+          camState.posTarget.y = entry.position.y - 0.02;
+
+          // No desktop, desloca o ponto de olhar para a direita da parede (+tangent) para que a obra
+          // fique enquadrada com elegância no espaço livre à esquerda do painel lateral
+          _lookTarget.copy(entry.position);
+          if (isDesktopSplit) {
+            _tangent.crossVectors(_up, entry.normal).normalize();
+            _lookTarget.addScaledVector(_tangent, 0.62);
+          }
+
+          _lookMat.lookAt(camState.posTarget, _lookTarget, _up);
+          camState.quatTarget.setFromRotationMatrix(_lookMat);
+        }
+
+        // Loop sob demanda (coalescido via requestRender + afterDraw em software WebGL)
+        let frameId = 0;
+        let renderBusy = false;
+        let renderDirty = false;
+        let lastFrameTime = performance.now();
+
+        function afterDraw(cb) {
+          const gl = renderer.getContext();
+          if (gl && typeof gl.fenceSync === 'function') {
+            const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+            gl.flush();
+            const poll = () => {
+              const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+              if (state === gl.UNSIGNALED) {
+                frameId = window.setTimeout(poll, 5);
+              } else {
+                if (sync) gl.deleteSync(sync);
+                frameId = window.setTimeout(cb, 45);
+              }
+            };
+            frameId = window.setTimeout(poll, 5);
+          } else {
+            frameId = window.setTimeout(cb, 45);
+          }
+        }
+
+        function stepCamera(dt) {
+          let needsAnotherFrame = false;
+          const dampFactor = isSoftwareGl ? 1 : 1 - Math.exp(-8.5 * dt);
+          const transitionFactor = isSoftwareGl ? 1 - Math.exp(-10 * Math.max(dt, 0.05)) : 1 - Math.exp(-6.5 * dt);
+
+          if (camState.mode === 'exploring') {
+            const dyaw = camState.targetYaw - camState.yaw;
+            const dpitch = camState.targetPitch - camState.pitch;
+
+            camState.yaw += dyaw * dampFactor;
+            camState.pitch = clampPitch(camState.pitch + dpitch * dampFactor);
+
+            camera.position.set(0, CONFIG.EYE_HEIGHT, 0);
+            camera.rotation.set(camState.pitch, camState.yaw, 0, 'YXZ');
+
+            if (Math.abs(dyaw) > 0.0005 || Math.abs(dpitch) > 0.0005) {
+              needsAnotherFrame = true;
+            }
+          } else if (camState.mode === 'inspecting') {
+            camera.position.lerp(camState.posTarget, transitionFactor);
+            camera.quaternion.slerp(camState.quatTarget, transitionFactor);
+
+            const posDist = camera.position.distanceTo(camState.posTarget);
+            const angDist = camera.quaternion.angleTo(camState.quatTarget);
+
+            if (posDist > 0.004 || angDist > 0.003) {
+              needsAnotherFrame = true;
+            } else {
+              camera.position.copy(camState.posTarget);
+              camera.quaternion.copy(camState.quatTarget);
+            }
+          } else if (camState.mode === 'returning') {
+            camera.position.lerp(camState.posTarget, transitionFactor);
+            camera.quaternion.slerp(camState.quatTarget, transitionFactor);
+
+            const posDist = camera.position.distanceTo(camState.posTarget);
+            const angDist = camera.quaternion.angleTo(camState.quatTarget);
+
+            if (posDist > 0.004 || angDist > 0.003) {
+              needsAnotherFrame = true;
+            } else {
+              camera.position.copy(camState.posTarget);
+              camera.quaternion.copy(camState.quatTarget);
+              camState.mode = 'exploring';
+            }
+          }
+
+          bodyEl.dataset.cameraYaw = camState.yaw.toFixed(3);
+          return needsAnotherFrame;
+        }
+
+        function requestRender() {
+          if (renderBusy) {
+            renderDirty = true;
+            return;
+          }
+          renderBusy = true;
+          frameId = requestAnimationFrame((now) => {
+            renderDirty = false;
+            const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
+            lastFrameTime = now;
+
+            const keepAnimating = stepCamera(dt);
+            renderer.render(scene, camera);
+
+            const done = () => {
+              renderBusy = false;
+              if (renderDirty || keepAnimating) {
+                requestRender();
+              }
+            };
+
+            if (isSoftwareGl) {
+              afterDraw(done);
+            } else {
+              done();
+            }
+          });
+        }
+
+        /* =====================================================================
+         * 12. PAINEL CURATORIAL (ABERTURA / FECHAMENTO / TRANSIÇÃO)
+         * ===================================================================== */
+        function openCuratorialPanel(entry) {
+          activeArtwork = entry;
+          hideHoverLabel();
+
+          const art = entry.artwork;
+          panelIndex.textContent = `${art.series} · ${art.number} / 06`;
+          panelSeriesLine.textContent = art.series;
+          panelTitle.textContent = art.title;
+          specSeries.textContent = art.series;
+          specTechnique.textContent = art.technique;
+          specDimensions.textContent = art.dimensions;
+          specYear.textContent = art.year;
+          panelCuratorialText.textContent = art.curatorialText;
+
+          const baseCatalog = CONFIG.CATALOG_URL.replace(/\/$/, '');
+          panelCatalogLink.href = `${baseCatalog}${art.catalogSlug}`;
+
+          renderProtectedPanelCanvas(art);
+
+          camState.mode = 'inspecting';
+          computeInspectCameraPose(entry);
+          requestRender();
+
+          panelEl.classList.add('is-open');
+          panelEl.setAttribute('aria-hidden', 'false');
+          bodyEl.dataset.galleryState = 'inspecting';
+          bodyEl.dataset.activeArtwork = art.id;
+        }
+
+        function closeCuratorialPanel() {
+          if (!activeArtwork) return;
+
+          // Retorna suavemente à posição central mantendo a orientação voltada para a obra
+          _euler.setFromQuaternion(camera.quaternion, 'YXZ');
+          camState.yaw = _euler.y;
+          camState.targetYaw = _euler.y;
+          camState.pitch = clampPitch(0.02);
+          camState.targetPitch = clampPitch(0.02);
+
+          camState.posTarget.set(0, CONFIG.EYE_HEIGHT, 0);
+          _euler.set(camState.targetPitch, camState.targetYaw, 0, 'YXZ');
+          camState.quatTarget.setFromEuler(_euler);
+          camState.mode = 'returning';
+
+          activeArtwork = null;
+          panelEl.classList.remove('is-open');
+          panelEl.setAttribute('aria-hidden', 'true');
+          bodyEl.dataset.galleryState = 'exploring';
+          bodyEl.dataset.activeArtwork = '';
+
+          requestRender();
+        }
+
+        btnPanelCloseX.addEventListener('click', closeCuratorialPanel);
+        btnBackGallery.addEventListener('click', closeCuratorialPanel);
+
+        /* =====================================================================
+         * 13. RAYCASTING, HOVER E REGRA CRÍTICA DRAG VS CLICK (< 5px)
+         * ===================================================================== */
+        const raycaster = new THREE.Raycaster();
+        const pointerNdc = new THREE.Vector2();
+
+        let isPointerDown = false;
+        let pointerStartX = 0;
+        let pointerStartY = 0;
+        let lastPointerX = 0;
+        let lastPointerY = 0;
+        let lastHoverCheck = 0;
+
+        function updatePointerNdc(clientX, clientY) {
+          const rect = renderer.domElement.getBoundingClientRect();
+          pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+          pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        }
+
+        function pickArtwork(clientX, clientY) {
+          updatePointerNdc(clientX, clientY);
+          raycaster.setFromCamera(pointerNdc, camera);
+          const hits = raycaster.intersectObjects(interactables, false);
+          if (hits.length > 0) {
+            const idx = hits[0].object.userData.artworkIndex;
+            return artworkEntries[idx] || null;
+          }
+          return null;
+        }
+
+        function showHoverLabel(entry, clientX, clientY) {
+          hoverLabelSeries.textContent = `${entry.artwork.series} · ${entry.artwork.number}/06`;
+          hoverLabelTitle.textContent = entry.artwork.title;
+
+          const pad = 16;
+          const labelW = hoverLabel.offsetWidth || 220;
+          const labelH = hoverLabel.offsetHeight || 54;
+          const x = Math.min(window.innerWidth - labelW - 12, Math.max(12, clientX + pad));
+          const y = Math.min(window.innerHeight - labelH - 12, Math.max(12, clientY - labelH - 10));
+
+          hoverLabel.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          hoverLabel.classList.add('is-visible');
+          mountEl.classList.add('is-hovering');
+        }
+
+        function hideHoverLabel() {
+          hoveredEntry = null;
+          hoverLabel.classList.remove('is-visible');
+          mountEl.classList.remove('is-hovering');
+        }
+
+        const canvasEl = renderer.domElement;
+
+        canvasEl.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          isPointerDown = true;
+          pointerStartX = e.clientX;
+          pointerStartY = e.clientY;
+          lastPointerX = e.clientX;
+          lastPointerY = e.clientY;
+          try {
+            canvasEl.setPointerCapture(e.pointerId);
+          } catch {
+            // Ignora captura quando indisponível em eventos sintéticos
+          }
+        });
+
+        canvasEl.addEventListener('pointermove', (e) => {
+          if (isPointerDown) {
+            const dx = e.clientX - lastPointerX;
+            const dy = e.clientY - lastPointerY;
+            lastPointerX = e.clientX;
+            lastPointerY = e.clientY;
+
+            const totalTravel = Math.hypot(e.clientX - pointerStartX, e.clientY - pointerStartY);
+            if (totalTravel >= CONFIG.CLICK_THRESHOLD_PX) {
+              mountEl.classList.add('is-dragging');
+              hideHoverLabel();
+
+              // Se o visitante arrastar enquanto está inspecionando, volta ao modo 360° livre
+              if (activeArtwork) {
+                closeCuratorialPanel();
+              }
+            }
+
+            if (camState.mode === 'exploring') {
+              const sensitivity = e.pointerType === 'touch' ? 0.0052 : 0.0038;
+              camState.targetYaw += dx * sensitivity;
+              camState.targetPitch = clampPitch(camState.targetPitch + dy * sensitivity);
+              requestRender();
+            }
+            return;
+          }
+
+          // Hover raycast apenas com mouse e com throttle suave
+          if (e.pointerType !== 'mouse' || activeArtwork || privacyModal.classList.contains('is-open')) {
+            return;
+          }
+
+          const now = performance.now();
+          if (now - lastHoverCheck < 32) {
+            if (hoveredEntry) showHoverLabel(hoveredEntry, e.clientX, e.clientY);
+            return;
+          }
+          lastHoverCheck = now;
+
+          const hit = pickArtwork(e.clientX, e.clientY);
+          if (hit) {
+            hoveredEntry = hit;
+            showHoverLabel(hit, e.clientX, e.clientY);
+          } else if (hoveredEntry) {
+            hideHoverLabel();
+          }
+        });
+
+        canvasEl.addEventListener('pointerup', (e) => {
+          if (!isPointerDown) return;
+          isPointerDown = false;
+          mountEl.classList.remove('is-dragging');
+          try {
+            canvasEl.releasePointerCapture(e.pointerId);
+          } catch {
+            // Ignora
+          }
+
+          // REGRA CRÍTICA (Drag vs Click): abre a obra SOMENTE se o movimento for < 5px
+          const travelPx = Math.hypot(e.clientX - pointerStartX, e.clientY - pointerStartY);
+          if (travelPx < CONFIG.CLICK_THRESHOLD_PX) {
+            const hit = pickArtwork(e.clientX, e.clientY);
+            if (hit) {
+              openCuratorialPanel(hit);
+            } else if (activeArtwork) {
+              closeCuratorialPanel();
+            }
+          }
+        });
+
+        canvasEl.addEventListener('pointercancel', () => {
+          isPointerDown = false;
+          mountEl.classList.remove('is-dragging');
+        });
+
+        canvasEl.addEventListener('pointerleave', () => {
+          if (!isPointerDown) hideHoverLabel();
+        });
+
+        // Navegação complementar por teclado (setas / WASD) para acessibilidade
+        window.addEventListener('keydown', (e) => {
+          if (privacyModal.classList.contains('is-open')) return;
+          if (camState.mode !== 'exploring') return;
+
+          const stepYaw = 0.22;
+          const stepPitch = 0.12;
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+            camState.targetYaw += stepYaw;
+            requestRender();
+          } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+            camState.targetYaw -= stepYaw;
+            requestRender();
+          } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+            camState.targetPitch = clampPitch(camState.targetPitch + stepPitch);
+            requestRender();
+          } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+            camState.targetPitch = clampPitch(camState.targetPitch - stepPitch);
+            requestRender();
+          }
+        });
+
+        // Redimensionamento responsivo e proteção contra perda de contexto WebGL
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+          if (activeArtwork) {
+            computeInspectCameraPose(activeArtwork);
+            renderProtectedPanelCanvas(activeArtwork.artwork);
+          }
+          requestRender();
+        });
+
+        canvasEl.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault();
+          cancelAnimationFrame(frameId);
+          clearTimeout(frameId);
+        });
+
+        canvasEl.addEventListener('webglcontextrestored', () => {
+          requestRender();
+        });
+
+        /* =====================================================================
+         * 14. PRIMEIRO FRAME E INICIALIZAÇÃO COMPLETA
+         * ===================================================================== */
+        if (!isSoftwareGl) {
+          renderer.compile(scene, camera);
+        }
+
+        camera.rotation.set(camState.pitch, camState.yaw, 0, 'YXZ');
+        renderer.render(scene, camera);
+
+        bodyEl.dataset.canvasReady = 'true';
+        bodyEl.dataset.galleryState = 'exploring';
+        bodyEl.dataset.cameraYaw = camState.yaw.toFixed(3);
+        loadingOverlay.classList.add('is-hidden');
+      })();
+    </script>
+  </body>
+</html>
