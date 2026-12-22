@@ -57,6 +57,13 @@
         -webkit-user-drag: none;
       }
 
+      input,
+      textarea,
+      select {
+        -webkit-user-select: text;
+        user-select: text;
+      }
+
       html,
       body {
         width: 100%;
@@ -148,6 +155,43 @@
         line-height: 1.4;
         color: var(--ink-secondary);
         letter-spacing: 0.015em;
+      }
+
+      .header-actions {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .manager-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(26, 23, 21, 0.9);
+        color: #f8f7f4;
+        border: 1px solid rgba(248, 247, 244, 0.22);
+        padding: 11px 16px;
+        min-height: 42px;
+        border-radius: 2px;
+        font-family: var(--font-sans);
+        font-size: 0.82rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+        box-shadow: 0 4px 18px rgba(20, 17, 15, 0.14);
+        transition: background-color 160ms ease, border-color 160ms ease;
+      }
+
+      .manager-toggle-btn:hover,
+      .manager-toggle-btn:focus-visible {
+        background: var(--accent-ochre);
+        border-color: var(--accent-ochre);
+        outline: 2px solid var(--earth-wall);
+        outline-offset: 2px;
       }
 
       .catalog-top-btn {
@@ -498,6 +542,388 @@
         outline-offset: 2px;
       }
 
+      .btn-primary-cta.is-disabled {
+        background: var(--bg-panel-muted);
+        color: var(--ink-tertiary);
+        border-color: var(--hairline);
+        pointer-events: none;
+        cursor: default;
+      }
+
+      /* Painel Lateral Retrátil "Gerenciar Minha Galeria" (Local-First / IndexedDB) */
+      #manager-panel {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 42;
+        width: min(470px, 100vw);
+        background-color: var(--bg-panel);
+        color: var(--ink-primary);
+        border-right: 1px solid var(--hairline);
+        box-shadow: 16px 0 48px rgba(18, 15, 13, 0.24);
+        transform: translateX(-100%);
+        transition: transform 340ms var(--ease-out-expo);
+        display: flex;
+        flex-direction: column;
+        pointer-events: auto;
+      }
+
+      #manager-panel.is-open {
+        transform: translateX(0);
+      }
+
+      .manager-header-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .manager-title {
+        font-family: var(--font-serif);
+        font-size: 1.32rem;
+        font-weight: 600;
+        color: var(--ink-primary);
+        line-height: 1.15;
+      }
+
+      .manager-sub {
+        font-size: 0.74rem;
+        color: var(--ink-tertiary);
+      }
+
+      .manager-scroll {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px 26px 26px;
+      }
+
+      .manager-section-label {
+        font-size: 0.74rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        color: var(--ink-tertiary);
+        margin-bottom: 10px;
+      }
+
+      .slot-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+
+      .slot-tab-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        padding: 9px 10px;
+        background: var(--bg-panel);
+        color: var(--ink-primary);
+        border: 1px solid var(--hairline);
+        border-radius: 2px;
+        text-align: left;
+        cursor: pointer;
+        font-family: var(--font-sans);
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+      }
+
+      .slot-tab-btn:hover,
+      .slot-tab-btn:focus-visible {
+        border-color: var(--ink-primary);
+        outline: 2px solid var(--accent-ochre);
+        outline-offset: 1px;
+      }
+
+      .slot-tab-btn.is-active {
+        background: var(--ink-primary);
+        color: var(--bg-panel);
+        border-color: var(--ink-primary);
+      }
+
+      .slot-tab-num {
+        font-size: 0.78rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .slot-tab-meta {
+        font-size: 0.69rem;
+        opacity: 0.78;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        width: 100%;
+      }
+
+      .slot-editor-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .slot-editor-heading {
+        font-family: var(--font-serif);
+        font-size: 1.18rem;
+        font-weight: 600;
+        color: var(--ink-primary);
+      }
+
+      .slot-head-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-inline-subtle {
+        background: transparent;
+        border: 1px solid var(--hairline-strong);
+        color: var(--ink-primary);
+        padding: 6px 10px;
+        min-height: 32px;
+        border-radius: 2px;
+        font-family: var(--font-sans);
+        font-size: 0.74rem;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 140ms ease, border-color 140ms ease;
+      }
+
+      .btn-inline-subtle:hover,
+      .btn-inline-subtle:focus-visible {
+        background: var(--bg-panel-muted);
+        border-color: var(--ink-primary);
+        outline: 2px solid var(--accent-ochre);
+        outline-offset: 1px;
+      }
+
+      .upload-preview-row {
+        display: grid;
+        grid-template-columns: 104px 1fr;
+        gap: 14px;
+        align-items: center;
+        padding: 12px;
+        background: var(--bg-panel-muted);
+        border: 1px solid var(--hairline);
+        border-radius: 2px;
+        margin-bottom: 16px;
+      }
+
+      .upload-thumb-wrap {
+        width: 104px;
+        height: 104px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e4dfd4;
+        border: 1px solid var(--hairline);
+        overflow: hidden;
+      }
+
+      #manager-preview-canvas {
+        display: block;
+        max-width: 94px;
+        max-height: 94px;
+        border: 2px solid #171615;
+        background: #f6f4ef;
+      }
+
+      .upload-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .upload-info-text {
+        font-size: 0.74rem;
+        line-height: 1.45;
+        color: var(--ink-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .upload-file-label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        padding: 8px 12px;
+        background: var(--ink-primary);
+        color: var(--bg-panel);
+        border: 1px solid var(--ink-primary);
+        border-radius: 2px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: center;
+        transition: background-color 150ms ease;
+      }
+
+      .upload-file-label:hover {
+        background: #332d28;
+      }
+
+      .visually-hidden-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+      }
+
+      .form-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .form-field label {
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: var(--ink-secondary);
+      }
+
+      .form-field input,
+      .form-field select,
+      .form-field textarea {
+        width: 100%;
+        padding: 9px 11px;
+        background: #ffffff;
+        color: var(--ink-primary);
+        border: 1px solid var(--hairline-strong);
+        border-radius: 2px;
+        font-family: var(--font-sans);
+        font-size: 0.84rem;
+        line-height: 1.4;
+      }
+
+      .form-field textarea {
+        resize: vertical;
+        min-height: 74px;
+      }
+
+      .form-field input:focus,
+      .form-field select:focus,
+      .form-field textarea:focus {
+        outline: 2px solid var(--accent-ochre);
+        outline-offset: 1px;
+        border-color: var(--accent-ochre);
+      }
+
+      .field-error {
+        font-size: 0.75rem;
+        color: #9e2a2b;
+        min-height: 16px;
+        line-height: 1.35;
+      }
+
+      .manager-feedback {
+        font-size: 0.78rem;
+        color: #2f5d3a;
+        min-height: 18px;
+        margin-top: 6px;
+      }
+
+      .manager-feedback.is-error {
+        color: #9e2a2b;
+      }
+
+      .maintenance-section {
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid var(--hairline);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .maintenance-desc {
+        font-size: 0.76rem;
+        line-height: 1.5;
+        color: var(--ink-secondary);
+        margin-bottom: 4px;
+      }
+
+      .btn-danger-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 42px;
+        padding: 10px 16px;
+        background: transparent;
+        color: #8c2727;
+        border: 1px solid rgba(140, 39, 39, 0.42);
+        border-radius: 2px;
+        font-family: var(--font-sans);
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+      }
+
+      .btn-danger-outline:hover,
+      .btn-danger-outline:focus-visible {
+        background: #8c2727;
+        color: #f8f7f4;
+        border-color: #8c2727;
+        outline: 2px solid var(--accent-ochre);
+        outline-offset: 2px;
+      }
+
+      .modal-actions-row {
+        margin-top: 22px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .modal-btn-cancel {
+        min-height: 42px;
+        padding: 10px 18px;
+        background: transparent;
+        color: var(--ink-primary);
+        border: 1px solid var(--hairline-strong);
+        border-radius: 2px;
+        font-size: 0.84rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .modal-btn-danger {
+        min-height: 42px;
+        padding: 10px 18px;
+        background: #8c2727;
+        color: #f8f7f4;
+        border: 1px solid #8c2727;
+        border-radius: 2px;
+        font-size: 0.84rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
       /* Modal Privacidade (LGPD) & Direitos Autorais */
       .modal-backdrop {
         position: fixed;
@@ -733,37 +1159,46 @@
 
       @media (max-width: 720px) {
         .hud-header {
-          top: 12px;
-          left: 12px;
-          right: 12px;
+          top: 10px;
+          left: 10px;
+          right: 10px;
           gap: 8px;
-          align-items: stretch;
+          flex-wrap: wrap;
+          align-items: center;
         }
 
         .brand-lockup {
-          padding: 9px 11px;
-          max-width: calc(100vw - 144px);
-          flex: 1 1 auto;
+          padding: 8px 11px;
+          max-width: 100%;
+          flex: 1 1 100%;
         }
 
         .brand-title {
-          font-size: 0.84rem;
+          font-size: 0.88rem;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
         }
 
         .brand-subtitle {
-          font-size: 0.67rem;
-          line-height: 1.32;
-          margin-top: 3px;
+          font-size: 0.68rem;
+          line-height: 1.3;
+          margin-top: 2px;
         }
 
+        .header-actions {
+          width: 100%;
+          justify-content: space-between;
+          gap: 8px;
+        }
+
+        .manager-toggle-btn,
         .catalog-top-btn {
           padding: 8px 10px;
-          font-size: 0.72rem;
-          min-height: 44px;
-          align-self: flex-start;
+          font-size: 0.74rem;
+          min-height: 40px;
+          flex: 1 1 auto;
+          justify-content: center;
         }
 
         .hud-footer {
@@ -782,15 +1217,21 @@
           padding: 10px 12px;
         }
 
-        #curatorial-panel {
+        #curatorial-panel,
+        #manager-panel {
           width: 100vw;
         }
 
         .panel-topbar,
         .panel-scroll,
-        .panel-actions {
-          padding-left: 20px;
-          padding-right: 20px;
+        .panel-actions,
+        .manager-scroll {
+          padding-left: 18px;
+          padding-right: 18px;
+        }
+
+        .form-row-2 {
+          grid-template-columns: 1fr;
         }
 
         .spec-row {
@@ -804,6 +1245,7 @@
 
       @media (prefers-reduced-motion: reduce) {
         #curatorial-panel,
+        #manager-panel,
         .modal-backdrop,
         #protection-veil,
         #gallery-stage {
@@ -824,16 +1266,28 @@
           <p class="brand-subtitle">Arraste para explorar • Clique nas obras para ficha técnica</p>
         </div>
 
-        <a
-          id="top-catalog-link"
-          class="catalog-top-btn"
-          href="https://seu-catalogo-externo.com.br"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Abrir Catálogo Oficial em nova aba"
-        >
-          Catálogo Oficial ↗
-        </a>
+        <div class="header-actions">
+          <button
+            type="button"
+            id="btn-open-manager"
+            class="manager-toggle-btn"
+            aria-expanded="false"
+            aria-controls="manager-panel"
+          >
+            Gerenciar Minha Galeria
+          </button>
+
+          <a
+            id="top-catalog-link"
+            class="catalog-top-btn"
+            href="https://seu-catalogo-externo.com.br"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Abrir Catálogo Oficial em nova aba"
+          >
+            Catálogo Oficial ↗
+          </a>
+        </div>
       </header>
 
       <!-- Rótulo flutuante discreto ao passar o mouse nas obras -->
@@ -903,6 +1357,10 @@
               <dd id="spec-dimensions">A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)</dd>
             </div>
             <div class="spec-row">
+              <dt>Status</dt>
+              <dd id="spec-status">Disponível</dd>
+            </div>
+            <div class="spec-row">
               <dt>Ano</dt>
               <dd id="spec-year">2025</dd>
             </div>
@@ -912,8 +1370,8 @@
           <p class="curatorial-text" id="panel-curatorial-text"></p>
 
           <p class="panel-protection-note">
-            Reprodução em tela protegida contra indexação e extração. As edições impressas
-            acompanham certificado de autenticidade assinado por Augusto Jr.
+            Reprodução em tela protegida contra indexação e extração. Dados mantidos localmente no
+            navegador do visitante sem envio a servidores externos.
           </p>
         </div>
 
@@ -932,6 +1390,193 @@
           </button>
         </div>
       </aside>
+
+      <!-- Painel Lateral Retrátil "Gerenciar Minha Galeria" (100% Local-First / IndexedDB) -->
+      <aside
+        id="manager-panel"
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby="manager-panel-title"
+        aria-hidden="true"
+      >
+        <div class="panel-topbar">
+          <div class="manager-header-meta">
+            <h2 class="manager-title" id="manager-panel-title">Gerenciar Minha Galeria</h2>
+            <p class="manager-sub">100% Local-First · Salvo somente neste navegador (IndexedDB)</p>
+          </div>
+          <button
+            type="button"
+            id="btn-manager-close-x"
+            class="panel-close-icon"
+            aria-label="Fechar painel de gerenciamento"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="manager-scroll">
+          <p class="manager-section-label">Selecione uma das 6 paredes expositivas</p>
+          <div class="slot-tabs" id="manager-slot-tabs" role="tablist" aria-label="Slots das 6 paredes"></div>
+
+          <div class="slot-editor-head">
+            <h3 class="slot-editor-heading" id="manager-slot-heading">Parede 01</h3>
+            <div class="slot-head-actions">
+              <button type="button" id="btn-focus-slot" class="btn-inline-subtle">
+                Focar na Sala
+              </button>
+              <button type="button" id="btn-reset-slot" class="btn-inline-subtle">
+                Restaurar Slot
+              </button>
+            </div>
+          </div>
+
+          <div class="upload-preview-row">
+            <div class="upload-thumb-wrap">
+              <canvas
+                id="manager-preview-canvas"
+                data-testid="manager-preview-canvas"
+                aria-label="Pré-visualização protegida da obra no slot"
+              ></canvas>
+            </div>
+            <div class="upload-controls">
+              <p class="upload-info-text" id="manager-image-info">
+                Obra de demonstração (Série Paó)
+              </p>
+              <label for="slot-image-input" class="upload-file-label">
+                Substituir Imagem (WebP ≤ 1200px)
+              </label>
+              <input
+                type="file"
+                id="slot-image-input"
+                class="visually-hidden-input"
+                accept="image/*"
+              />
+            </div>
+          </div>
+
+          <form id="slot-editor-form" class="form-grid" novalidate>
+            <div class="form-field">
+              <label for="field-titulo">Título da Obra</label>
+              <input type="text" id="field-titulo" maxlength="140" required />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="field-serie">Série</label>
+                <input type="text" id="field-serie" maxlength="80" />
+              </div>
+              <div class="form-field">
+                <label for="field-status">Status</label>
+                <select id="field-status">
+                  <option value="Disponível">Disponível</option>
+                  <option value="Sob Encomenda">Sob Encomenda</option>
+                  <option value="Vendida">Vendida</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="field-tecnica">Técnica</label>
+              <input type="text" id="field-tecnica" maxlength="160" />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="field-dimensoes">Dimensões</label>
+                <input type="text" id="field-dimensoes" maxlength="120" />
+              </div>
+              <div class="form-field">
+                <label for="field-ano">Ano</label>
+                <input type="text" id="field-ano" maxlength="12" />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="field-link-acao">Link de Ação (apenas https://)</label>
+              <input
+                type="url"
+                id="field-link-acao"
+                placeholder="https://seu-catalogo-externo.com.br/obra"
+                autocomplete="off"
+              />
+              <span class="field-error" id="field-link-error" role="alert"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="field-curatorial">Texto Curatorial / Etnográfico</label>
+              <textarea id="field-curatorial" maxlength="1200"></textarea>
+            </div>
+
+            <button type="submit" id="btn-save-slot" class="btn-primary-cta">
+              Salvar Alterações no Slot
+            </button>
+            <p class="manager-feedback" id="manager-feedback" role="status" aria-live="polite"></p>
+          </form>
+
+          <section class="maintenance-section" aria-label="Portabilidade e controle local">
+            <p class="manager-section-label">Portabilidade e Controle de Privacidade</p>
+            <p class="maintenance-desc">
+              Todas as imagens comprimidas em WebP e fichas técnicas permanecem exclusivamente no
+              IndexedDB deste dispositivo. Exporte para backup ou transfira sua exposição em arquivo
+              único.
+            </p>
+            <button type="button" id="btn-export-json" class="btn-secondary-back">
+              Exportar Exposição (.json)
+            </button>
+            <button type="button" id="btn-import-json" class="btn-secondary-back">
+              Carregar Exposição (.json)
+            </button>
+            <input
+              type="file"
+              id="import-json-input"
+              class="visually-hidden-input"
+              accept="application/json,.json"
+            />
+            <button type="button" id="btn-wipe-local" class="btn-danger-outline">
+              Apagar Todos os Dados Locais
+            </button>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Modal de Confirmação para Limpar Dados Locais -->
+    <div
+      id="confirm-wipe-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-wipe-title"
+      aria-hidden="true"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="confirm-wipe-title">Apagar Todos os Dados Locais?</h2>
+          <button
+            type="button"
+            id="btn-close-wipe-x"
+            class="panel-close-icon"
+            aria-label="Cancelar exclusão"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="modal-section">
+          <p>
+            Esta ação removerá permanentemente todas as obras personalizadas, imagens WebP e fichas
+            técnicas salvas no banco local <strong>TravessiaGaleriaDB (IndexedDB)</strong> deste
+            navegador e restaurará imediatamente a galeria padrão da Série Paó.
+          </p>
+        </div>
+
+        <div class="modal-actions-row">
+          <button type="button" id="btn-cancel-wipe" class="modal-btn-cancel">Cancelar</button>
+          <button type="button" id="btn-confirm-wipe" class="modal-btn-danger">
+            Apagar Dados e Restaurar Padrão
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Modal Privacidade (LGPD) & Direitos Autorais -->
@@ -959,12 +1604,14 @@
         </div>
 
         <div class="modal-section">
-          <h3>1. Proteção de Dados Pessoais e Ausência de Cookies (LGPD)</h3>
+          <h3>1. Arquitetura 100% Local-First e Ausência de Coleta (LGPD)</h3>
           <p>
             Em conformidade com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018),
-            esta galeria virtual não coleta, armazena ou compartilha dados pessoais de seus
-            visitantes. Este ambiente não utiliza cookies de rastreamento, pixels de publicidade,
-            ferramentas de analytics ou scripts de monitoramento de terceiros.
+            esta galeria virtual opera em arquitetura 100% Local-First: todas as obras enviadas,
+            imagens comprimidas em WebP, textos e configurações permanecem exclusivamente no
+            dispositivo do usuário (banco local IndexedDB do navegador). Nenhum arquivo ou dado
+            pessoal é enviado a servidores externos, e não utilizamos cookies de rastreamento,
+            pixels de publicidade ou scripts de analytics.
           </p>
         </div>
 
@@ -1024,7 +1671,7 @@
     <script type="module">
       (async () => {
         /* =====================================================================
-         * 1. CONFIGURAÇÃO EDITORIAL E ACERVO (Edite facilmente aqui)
+         * 1. CONFIGURAÇÃO EDITORIAL, SCHEMA LOCAL-FIRST E ACERVO PADRÃO
          * ===================================================================== */
         const CONFIG = {
           STUDIO_NAME: 'Travessia Studio',
@@ -1032,6 +1679,11 @@
           CATALOG_URL: 'https://seu-catalogo-externo.com.br',
           CONTACT_EMAIL: 'contato@travessiastudio.com.br',
           WATERMARK_TEXT: 'Travessia Studio • Acervo Protegido',
+          IDB_NAME: 'TravessiaGaleriaDB',
+          IDB_STORE: 'obras',
+          IDB_VERSION: 1,
+          MAX_UPLOAD_DIMENSION: 1200,
+          WEBP_QUALITY: 0.82,
           CLICK_THRESHOLD_PX: 5,
           MIN_PITCH_RAD: -0.58,
           MAX_PITCH_RAD: 0.72,
@@ -1044,20 +1696,24 @@
           PASSE_PARTOUT_MARGIN: 0.14,
         };
 
-        const ARTWORKS = [
+        const ALLOWED_STATUSES = ['Disponível', 'Sob Encomenda', 'Vendida'];
+        const SAFE_IMAGE_DATA_URL_RE = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;
+
+        const DEFAULT_ARTWORKS = [
           {
             id: 'pao-01',
             number: '01',
-            title: 'Paó I — O Barro e a Nascente',
-            series: 'Série Paó',
-            technique: 'Impressão Fine Art em Couché 300g mate',
-            dimensions: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
-            year: '2024',
-            orientation: 'portrait',
+            titulo: 'Paó I — O Barro e a Nascente',
+            serie: 'Série Paó',
+            tecnica: 'Impressão Fine Art em Couché 300g mate',
+            dimensoes: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
+            status: 'Disponível',
+            linkAcao: 'https://seu-catalogo-externo.com.br/obra/pao-01-o-barro-e-a-nascente',
             aspectRatio: 3 / 4,
-            catalogSlug: '/obra/pao-01-o-barro-e-a-nascente',
-            curatorialText:
+            ano: '2024',
+            textoCuratorial:
               'Registro inaugural da Série Paó, dedicado à fronteira silenciosa entre o barro úmido de margem e a água de nascente. As camadas de ocre e terra crua revelam o tempo geológico e a escuta paciente dos territórios ribeirinhos, onde matéria e memória sedimentam juntas.',
+            imageBlob: null,
             palette: {
               skyTop: '#d7cab3',
               skyBottom: '#bfa584',
@@ -1071,16 +1727,17 @@
           {
             id: 'pao-02',
             number: '02',
-            title: 'Paó II — Travessia do Rio Seco',
-            series: 'Série Paó',
-            technique: 'Impressão Fine Art em Couché 300g mate',
-            dimensions: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
-            year: '2024',
-            orientation: 'landscape',
+            titulo: 'Paó II — Travessia do Rio Seco',
+            serie: 'Série Paó',
+            tecnica: 'Impressão Fine Art em Couché 300g mate',
+            dimensoes: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
+            status: 'Disponível',
+            linkAcao: 'https://seu-catalogo-externo.com.br/obra/pao-02-travessia-do-rio-seco',
             aspectRatio: 4 / 3,
-            catalogSlug: '/obra/pao-02-travessia-do-rio-seco',
-            curatorialText:
+            ano: '2024',
+            textoCuratorial:
               'Em formato panorâmico, o leito estiado desenha um sulco sinuoso sobre a planície mineral. Mais do que ausência d’água, o traço seco registra a permanência dos caminhos antigos percorridos a pé entre roças, veredas e pontos de descanso.',
+            imageBlob: null,
             palette: {
               skyTop: '#e3d8c2',
               skyBottom: '#ccb899',
@@ -1094,16 +1751,17 @@
           {
             id: 'pao-03',
             number: '03',
-            title: 'Paó III — Memória da Taipa',
-            series: 'Série Paó',
-            technique: 'Impressão Fine Art em Couché 300g mate',
-            dimensions: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
-            year: '2025',
-            orientation: 'portrait',
+            titulo: 'Paó III — Memória da Taipa',
+            serie: 'Série Paó',
+            tecnica: 'Impressão Fine Art em Couché 300g mate',
+            dimensoes: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
+            status: 'Sob Encomenda',
+            linkAcao: 'https://seu-catalogo-externo.com.br/obra/pao-03-memoria-da-taipa',
             aspectRatio: 3 / 4,
-            catalogSlug: '/obra/pao-03-memoria-da-taipa',
-            curatorialText:
+            ano: '2025',
+            textoCuratorial:
               'Estudo de luz rasante sobre parede de terra batida. Cada faixa horizontal conserva o gesto coletivo das mãos que socaram o barro, transformando a arquitetura vernacular em um arquivo tátil de abrigo, calor e pertencimento.',
+            imageBlob: null,
             palette: {
               skyTop: '#dfd2ba',
               skyBottom: '#c4ab89',
@@ -1117,16 +1775,17 @@
           {
             id: 'pao-04',
             number: '04',
-            title: 'Paó IV — Trama do Silêncio',
-            series: 'Série Paó',
-            technique: 'Impressão Fine Art em Couché 300g mate',
-            dimensions: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
-            year: '2025',
-            orientation: 'landscape',
+            titulo: 'Paó IV — Trama do Silêncio',
+            serie: 'Série Paó',
+            tecnica: 'Impressão Fine Art em Couché 300g mate',
+            dimensoes: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
+            status: 'Disponível',
+            linkAcao: 'https://seu-catalogo-externo.com.br/obra/pao-04-trama-do-silencio',
             aspectRatio: 4 / 3,
-            catalogSlug: '/obra/pao-04-trama-do-silencio',
-            curatorialText:
+            ano: '2025',
+            textoCuratorial:
               'Inspirada nos trançados de fibras naturais e palha tingida em pigmento vegetal, a composição tensiona ritmo e pausa. A geometria orgânica emerge sem rigidez industrial, respeitando a respiração própria da fibra colhida na estação certa.',
+            imageBlob: null,
             palette: {
               skyTop: '#e7dfd0',
               skyBottom: '#d4c6ae',
@@ -1140,16 +1799,17 @@
           {
             id: 'pao-05',
             number: '05',
-            title: 'Paó V — Luz Zenital sobre o Quintal',
-            series: 'Série Paó',
-            technique: 'Impressão Fine Art em Couché 300g mate',
-            dimensions: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
-            year: '2025',
-            orientation: 'portrait',
+            titulo: 'Paó V — Luz Zenital sobre o Quintal',
+            serie: 'Série Paó',
+            tecnica: 'Impressão Fine Art em Couché 300g mate',
+            dimensoes: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
+            status: 'Sob Encomenda',
+            linkAcao: 'https://seu-catalogo-externo.com.br/obra/pao-05-luz-zenital-sobre-o-quintal',
             aspectRatio: 3 / 4,
-            catalogSlug: '/obra/pao-05-luz-zenital-sobre-o-quintal',
-            curatorialText:
+            ano: '2025',
+            textoCuratorial:
               'Ao meio-dia, um feixe oblíquo recorta a penumbra do terreiro interno. Entre o silêncio da sombra fria e a reverberação quente do chão de terra batida, a obra investiga o intervalo suspenso que antecede a chuva de fim de tarde.',
+            imageBlob: null,
             palette: {
               skyTop: '#2a2420',
               skyBottom: '#43372f',
@@ -1163,16 +1823,17 @@
           {
             id: 'pao-06',
             number: '06',
-            title: 'Paó VI — Horizonte de Cinza e Ocre',
-            series: 'Série Paó',
-            technique: 'Impressão Fine Art em Couché 300g mate',
-            dimensions: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
-            year: '2026',
-            orientation: 'landscape',
+            titulo: 'Paó VI — Horizonte de Cinza e Ocre',
+            serie: 'Série Paó',
+            tecnica: 'Impressão Fine Art em Couché 300g mate',
+            dimensoes: 'A4 (21 × 29,7 cm) e A3 (29,7 × 42 cm)',
+            status: 'Disponível',
+            linkAcao: 'https://seu-catalogo-externo.com.br/obra/pao-06-horizonte-de-cinza-e-ocre',
             aspectRatio: 4 / 3,
-            catalogSlug: '/obra/pao-06-horizonte-de-cinza-e-ocre',
-            curatorialText:
+            ano: '2026',
+            textoCuratorial:
               'Encerramento do ciclo expositivo: quando a luz baixa acende os tons de cinza mineral no céu e aprofunda o ocre das chapadas distantes. Uma meditação visual sobre distância, escuta territorial e a delicadeza do que permanece fora de quadro.',
+            imageBlob: null,
             palette: {
               skyTop: '#8e969c',
               skyBottom: '#c9beb0',
@@ -1184,6 +1845,315 @@
             motif: 'dusk-ridge',
           },
         ];
+
+        function cloneDefaultArtwork(idx) {
+          const base = DEFAULT_ARTWORKS[idx];
+          return {
+            ...base,
+            palette: { ...base.palette },
+            imageBlob: null,
+            isCustomized: false,
+          };
+        }
+
+        const ARTWORKS = DEFAULT_ARTWORKS.map((_, idx) => cloneDefaultArtwork(idx));
+
+        /* =====================================================================
+         * 1B. VALIDAÇÃO DE SEGURANÇA (HTTPS & XSS) + INDEXEDDB LOCAL-FIRST
+         * ===================================================================== */
+        function cleanPlainText(value, maxLen = 160) {
+          if (typeof value !== 'string') return '';
+          return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim().slice(0, maxLen);
+        }
+
+        function normalizeStatus(rawStatus) {
+          if (typeof rawStatus === 'string') {
+            const found = ALLOWED_STATUSES.find((s) => s === rawStatus.trim());
+            if (found) return found;
+          }
+          return 'Disponível';
+        }
+
+        function validateHttpsActionUrl(rawUrl, allowEmpty = true) {
+          const trimmed = typeof rawUrl === 'string' ? rawUrl.trim() : '';
+          if (!trimmed) {
+            return allowEmpty
+              ? { valid: true, sanitized: '', error: null }
+              : { valid: false, sanitized: '', error: 'Informe um link iniciado com https://.' };
+          }
+          if (!trimmed.startsWith('https://')) {
+            return {
+              valid: false,
+              sanitized: '',
+              error: 'O link de ação deve começar obrigatoriamente com "https://".',
+            };
+          }
+          if (/[\u0000-\u001f\u007f\s]/.test(trimmed)) {
+            return {
+              valid: false,
+              sanitized: '',
+              error: 'O link contém espaços ou caracteres inválidos.',
+            };
+          }
+          try {
+            const parsed = new URL(trimmed);
+            if (parsed.protocol !== 'https:' || !parsed.hostname || !parsed.hostname.includes('.')) {
+              return {
+                valid: false,
+                sanitized: '',
+                error: 'Informe um endereço HTTPS completo e válido (ex: https://sua-loja.com.br).',
+              };
+            }
+            return { valid: true, sanitized: parsed.href, error: null };
+          } catch {
+            return {
+              valid: false,
+              sanitized: '',
+              error: 'Endereço URL inválido. Utilize o formato https://...',
+            };
+          }
+        }
+
+        function clampAspectRatio(val, fallback = 0.75) {
+          const num = typeof val === 'number' ? val : Number(val);
+          return Number.isFinite(num) && num > 0 ? Math.max(0.35, Math.min(3.0, num)) : fallback;
+        }
+
+        // Módulo IndexedDB: banco "TravessiaGaleriaDB", store "obras"
+        let galleryDbPromise = null;
+
+        function openGalleryDB() {
+          if (galleryDbPromise) return galleryDbPromise;
+          galleryDbPromise = new Promise((resolve, reject) => {
+            if (!('indexedDB' in window)) {
+              reject(new Error('IndexedDB indisponível neste navegador.'));
+              return;
+            }
+            const req = indexedDB.open(CONFIG.IDB_NAME, CONFIG.IDB_VERSION);
+            req.onupgradeneeded = (event) => {
+              const db = event.target.result;
+              if (!db.objectStoreNames.contains(CONFIG.IDB_STORE)) {
+                db.createObjectStore(CONFIG.IDB_STORE, { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error || new Error('Erro ao abrir IndexedDB.'));
+          });
+          return galleryDbPromise;
+        }
+
+        async function loadAllObrasFromDB() {
+          try {
+            const db = await openGalleryDB();
+            return await new Promise((resolve, reject) => {
+              const tx = db.transaction(CONFIG.IDB_STORE, 'readonly');
+              const store = tx.objectStore(CONFIG.IDB_STORE);
+              const req = store.getAll();
+              req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+              req.onerror = () => reject(req.error);
+            });
+          } catch (err) {
+            console.warn('Leitura IndexedDB indisponível, usando acervo padrão:', err);
+            return [];
+          }
+        }
+
+        function toPersistableObraRecord(art) {
+          const urlCheck = validateHttpsActionUrl(art.linkAcao, true);
+          return {
+            id: art.id,
+            titulo: cleanPlainText(art.titulo, 140),
+            serie: cleanPlainText(art.serie, 80),
+            tecnica: cleanPlainText(art.tecnica, 160),
+            dimensoes: cleanPlainText(art.dimensoes, 120),
+            status: normalizeStatus(art.status),
+            linkAcao: urlCheck.valid ? urlCheck.sanitized : '',
+            aspectRatio: clampAspectRatio(art.aspectRatio, 0.75),
+            ano: cleanPlainText(art.ano, 12),
+            textoCuratorial: cleanPlainText(art.textoCuratorial, 1200),
+            imageBlob: art.imageBlob instanceof Blob ? art.imageBlob : null,
+            updatedAt: Date.now(),
+          };
+        }
+
+        async function saveObraToDB(art) {
+          const db = await openGalleryDB();
+          const record = toPersistableObraRecord(art);
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(CONFIG.IDB_STORE, 'readwrite');
+            tx.objectStore(CONFIG.IDB_STORE).put(record);
+            tx.oncomplete = () => resolve(record);
+            tx.onerror = () => reject(tx.error || new Error('Falha ao salvar obra no IndexedDB.'));
+          });
+        }
+
+        async function saveMultipleObrasToDB(artList) {
+          const db = await openGalleryDB();
+          const records = artList.map(toPersistableObraRecord);
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(CONFIG.IDB_STORE, 'readwrite');
+            const store = tx.objectStore(CONFIG.IDB_STORE);
+            store.clear();
+            records.forEach((rec) => store.put(rec));
+            tx.oncomplete = () => resolve(records);
+            tx.onerror = () => reject(tx.error || new Error('Falha ao gravar exposição no IndexedDB.'));
+          });
+        }
+
+        async function deleteObraFromDB(id) {
+          const db = await openGalleryDB();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(CONFIG.IDB_STORE, 'readwrite');
+            tx.objectStore(CONFIG.IDB_STORE).delete(id);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error || new Error('Falha ao remover slot do IndexedDB.'));
+          });
+        }
+
+        async function clearAllObrasFromDB() {
+          const db = await openGalleryDB();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(CONFIG.IDB_STORE, 'readwrite');
+            tx.objectStore(CONFIG.IDB_STORE).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error || new Error('Falha ao limpar IndexedDB.'));
+          });
+        }
+
+        // Utilitários de Blob / Base64 / Compressão WebP <= 1200px (com revogação rigorosa de ObjectURLs)
+        function loadImageFromBlobSafe(blob) {
+          return new Promise((resolve, reject) => {
+            const objectUrl = URL.createObjectURL(blob);
+            const img = new Image();
+            img.decoding = 'async';
+            img.onload = () => {
+              URL.revokeObjectURL(objectUrl);
+              resolve(img);
+            };
+            img.onerror = () => {
+              URL.revokeObjectURL(objectUrl);
+              reject(new Error('Não foi possível decodificar a imagem selecionada.'));
+            };
+            img.src = objectUrl;
+          });
+        }
+
+        async function compressBlobToWebP(sourceBlob) {
+          const img = await loadImageFromBlobSafe(sourceBlob);
+          const natW = img.naturalWidth || img.width;
+          const natH = img.naturalHeight || img.height;
+          if (!natW || !natH) {
+            throw new Error('Imagem inválida ou vazia.');
+          }
+
+          const longest = Math.max(natW, natH);
+          const scale =
+            longest > CONFIG.MAX_UPLOAD_DIMENSION ? CONFIG.MAX_UPLOAD_DIMENSION / longest : 1;
+          const outW = Math.max(1, Math.round(natW * scale));
+          const outH = Math.max(1, Math.round(natH * scale));
+
+          const offscreen = document.createElement('canvas');
+          offscreen.width = outW;
+          offscreen.height = outH;
+          const ctx = offscreen.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, outW, outH);
+
+          const compressedBlob = await new Promise((resolve, reject) => {
+            offscreen.toBlob(
+              (b) => {
+                if (b && b.size > 0) {
+                  resolve(b);
+                } else {
+                  // Fallback caso o motor não suporte codificação WebP
+                  offscreen.toBlob(
+                    (fb) => (fb ? resolve(fb) : reject(new Error('Falha ao comprimir imagem.'))),
+                    'image/jpeg',
+                    CONFIG.WEBP_QUALITY
+                  );
+                }
+              },
+              'image/webp',
+              CONFIG.WEBP_QUALITY
+            );
+          });
+
+          return {
+            blob: compressedBlob,
+            width: outW,
+            height: outH,
+            aspectRatio: clampAspectRatio(outW / outH, 1),
+          };
+        }
+
+        function blobToDataUrl(blob) {
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+            reader.onerror = () => reject(reader.error || new Error('Erro ao converter imagem.'));
+            reader.readAsDataURL(blob);
+          });
+        }
+
+        function dataUrlToBlob(dataUrl) {
+          if (!SAFE_IMAGE_DATA_URL_RE.test(dataUrl)) {
+            throw new Error('Formato de imagem Base64 não suportado.');
+          }
+          const [header, base64Data] = dataUrl.split(',');
+          const mimeMatch = header.match(/^data:(image\/(?:webp|jpeg|png));base64$/);
+          const mime = mimeMatch ? mimeMatch[1] : 'image/webp';
+          const binaryStr = atob(base64Data);
+          const len = binaryStr.length;
+          const bytes = new Uint8Array(len);
+          for (let i = 0; i < len; i++) {
+            bytes[i] = binaryStr.charCodeAt(i);
+          }
+          return new Blob([bytes], { type: mime });
+        }
+
+        function formatByteSize(bytes) {
+          if (!bytes || bytes <= 0) return '0 KB';
+          if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+          return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        }
+
+        function applySavedRecordToSlot(idx, saved) {
+          const def = DEFAULT_ARTWORKS[idx];
+          const urlCheck = validateHttpsActionUrl(saved.linkAcao, true);
+          const validBlob = saved.imageBlob instanceof Blob && saved.imageBlob.size > 0 ? saved.imageBlob : null;
+          ARTWORKS[idx] = {
+            ...cloneDefaultArtwork(idx),
+            id: def.id,
+            number: def.number,
+            titulo: cleanPlainText(saved.titulo, 140) || def.titulo,
+            serie: cleanPlainText(saved.serie, 80) || def.serie,
+            tecnica: cleanPlainText(saved.tecnica, 160) || def.tecnica,
+            dimensoes: cleanPlainText(saved.dimensoes, 120) || def.dimensoes,
+            status: normalizeStatus(saved.status || def.status),
+            linkAcao:
+              typeof saved.linkAcao === 'string'
+                ? urlCheck.valid
+                  ? urlCheck.sanitized
+                  : ''
+                : def.linkAcao,
+            aspectRatio: clampAspectRatio(saved.aspectRatio, def.aspectRatio),
+            ano: cleanPlainText(saved.ano, 12) || def.ano,
+            textoCuratorial: cleanPlainText(saved.textoCuratorial, 1200) || def.textoCuratorial,
+            imageBlob: validBlob,
+            isCustomized: true,
+          };
+        }
+
+        // Carrega imediatamente as obras persistidas no IndexedDB antes de montar a sala 3D
+        const initialSavedRecords = await loadAllObrasFromDB();
+        if (initialSavedRecords.length > 0) {
+          const byId = new Map(initialSavedRecords.map((r) => [r && r.id, r]));
+          DEFAULT_ARTWORKS.forEach((def, idx) => {
+            const saved = byId.get(def.id);
+            if (saved) applySavedRecordToSlot(idx, saved);
+          });
+        }
 
         /* =====================================================================
          * 2. REFERÊNCIAS DOM & LINKS CONFIGURÁVEIS
@@ -1205,6 +2175,7 @@
         const specSeries = document.getElementById('spec-series');
         const specTechnique = document.getElementById('spec-technique');
         const specDimensions = document.getElementById('spec-dimensions');
+        const specStatus = document.getElementById('spec-status');
         const specYear = document.getElementById('spec-year');
         const panelCuratorialText = document.getElementById('panel-curatorial-text');
         const panelCatalogLink = document.getElementById('panel-catalog-link');
@@ -1212,6 +2183,39 @@
 
         const btnPanelCloseX = document.getElementById('btn-panel-close-x');
         const btnBackGallery = document.getElementById('btn-back-gallery');
+
+        // Referências do painel retrátil "Gerenciar Minha Galeria"
+        const btnOpenManager = document.getElementById('btn-open-manager');
+        const managerPanel = document.getElementById('manager-panel');
+        const btnManagerCloseX = document.getElementById('btn-manager-close-x');
+        const managerSlotTabs = document.getElementById('manager-slot-tabs');
+        const managerSlotHeading = document.getElementById('manager-slot-heading');
+        const btnFocusSlot = document.getElementById('btn-focus-slot');
+        const btnResetSlot = document.getElementById('btn-reset-slot');
+        const managerPreviewCanvas = document.getElementById('manager-preview-canvas');
+        const managerImageInfo = document.getElementById('manager-image-info');
+        const slotImageInput = document.getElementById('slot-image-input');
+        const slotEditorForm = document.getElementById('slot-editor-form');
+        const fieldTitulo = document.getElementById('field-titulo');
+        const fieldSerie = document.getElementById('field-serie');
+        const fieldStatus = document.getElementById('field-status');
+        const fieldTecnica = document.getElementById('field-tecnica');
+        const fieldDimensoes = document.getElementById('field-dimensoes');
+        const fieldAno = document.getElementById('field-ano');
+        const fieldLinkAcao = document.getElementById('field-link-acao');
+        const fieldLinkError = document.getElementById('field-link-error');
+        const fieldCuratorial = document.getElementById('field-curatorial');
+        const managerFeedback = document.getElementById('manager-feedback');
+
+        const btnExportJson = document.getElementById('btn-export-json');
+        const btnImportJson = document.getElementById('btn-import-json');
+        const importJsonInput = document.getElementById('import-json-input');
+        const btnWipeLocal = document.getElementById('btn-wipe-local');
+
+        const confirmWipeModal = document.getElementById('confirm-wipe-modal');
+        const btnCloseWipeX = document.getElementById('btn-close-wipe-x');
+        const btnCancelWipe = document.getElementById('btn-cancel-wipe');
+        const btnConfirmWipe = document.getElementById('btn-confirm-wipe');
 
         const privacyModal = document.getElementById('privacy-modal');
         const btnOpenPrivacy = document.getElementById('btn-open-privacy');
@@ -1227,6 +2231,12 @@
         panelCatalogLink.href = CONFIG.CATALOG_URL;
         privacyContactEmail.href = `mailto:${CONFIG.CONTACT_EMAIL}`;
         privacyContactEmail.textContent = CONFIG.CONTACT_EMAIL;
+
+        function isEditableTarget(target) {
+          if (!target || !target.tagName) return false;
+          const tag = target.tagName.toUpperCase();
+          return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+        }
 
         /* =====================================================================
          * 3. PROTEÇÃO DE MATERIAL SENSÍVEL, DIREITOS AUTORAIS & BLUR
@@ -1265,6 +2275,7 @@
         });
 
         document.addEventListener('copy', (e) => {
+          if (isEditableTarget(e.target)) return;
           e.preventDefault();
           showSecurityToast('Cópia desativada — acervo protegido pela Lei 9.610/98');
         });
@@ -1272,11 +2283,13 @@
         window.addEventListener('keydown', (e) => {
           const key = (e.key || '').toLowerCase();
           const mod = e.ctrlKey || e.metaKey;
+          const editable = isEditableTarget(e.target);
 
           const blocked =
             key === 'f12' ||
             key === 'printscreen' ||
-            (mod && (key === 's' || key === 'u' || key === 'p' || key === 'c')) ||
+            (mod && (key === 's' || key === 'u' || key === 'p')) ||
+            (mod && key === 'c' && !editable) ||
             (mod && e.shiftKey && (key === 'i' || key === 'j' || key === 'c'));
 
           if (blocked) {
@@ -1290,8 +2303,12 @@
           }
 
           if (key === 'escape') {
-            if (privacyModal.classList.contains('is-open')) {
+            if (confirmWipeModal.classList.contains('is-open')) {
+              closeWipeModal();
+            } else if (privacyModal.classList.contains('is-open')) {
               closePrivacyModal();
+            } else if (managerPanel.classList.contains('is-open')) {
+              closeManagerPanel();
             } else if (activeArtwork) {
               closeCuratorialPanel();
             }
@@ -1321,7 +2338,7 @@
         });
 
         /* =====================================================================
-         * 4. MODAL LGPD & DIREITOS AUTORAIS
+         * 4. MODAIS: LGPD & CONFIRMAÇÃO DE LIMPEZA LOCAL
          * ===================================================================== */
         function openPrivacyModal() {
           privacyModal.classList.add('is-open');
@@ -1342,8 +2359,26 @@
           if (e.target === privacyModal) closePrivacyModal();
         });
 
+        function openWipeModal() {
+          confirmWipeModal.classList.add('is-open');
+          confirmWipeModal.setAttribute('aria-hidden', 'false');
+          btnCancelWipe.focus();
+        }
+
+        function closeWipeModal() {
+          confirmWipeModal.classList.remove('is-open');
+          confirmWipeModal.setAttribute('aria-hidden', 'true');
+          btnWipeLocal.focus();
+        }
+
+        btnCloseWipeX.addEventListener('click', closeWipeModal);
+        btnCancelWipe.addEventListener('click', closeWipeModal);
+        confirmWipeModal.addEventListener('click', (e) => {
+          if (e.target === confirmWipeModal) closeWipeModal();
+        });
+
         /* =====================================================================
-         * 5. GERADOR PROCEDURAL DE OBRAS (HTML5 CANVAS — SÉRIE PAÓ)
+         * 5. RENDERIZADOR EM CANVAS (OBRA DEMO SÉRIE PAÓ OU BLOB WEBP + MARCA D'ÁGUA)
          * ===================================================================== */
         function mulberry32(seed) {
           let t = seed >>> 0;
@@ -1369,9 +2404,10 @@
           ctx.fillRect(0, 0, w, h);
 
           // Área fotográfica/pictórica com fina margem interna editorial para título e numeração
+          const isCompactThumb = w < 260;
           const padX = Math.round(w * 0.05);
           const padTop = Math.round(h * 0.05);
-          const footerBand = Math.round(h * 0.115);
+          const footerBand = isCompactThumb ? padTop : Math.round(h * 0.115);
           const imgX = padX;
           const imgY = padTop;
           const imgW = w - padX * 2;
@@ -1633,36 +2669,116 @@
           ctx.lineWidth = Math.max(1, w * 0.0018);
           ctx.strokeRect(imgX, imgY, imgW, imgH);
 
-          // Legenda editorial discreta em duas linhas na base da prancha (zero colisão em retrato ou paisagem)
-          const titleY = imgY + imgH + Math.round(footerBand * 0.36);
-          const metaY = imgY + imgH + Math.round(footerBand * 0.70);
-          const titleFontSize = Math.max(11, Math.round(Math.min(w, h) * 0.027));
-          const numFontSize = Math.max(9, Math.round(Math.min(w, h) * 0.019));
+          // Legenda editorial discreta em duas linhas na base da prancha (omitida apenas em miniaturas compactas)
+          if (!isCompactThumb) {
+            const titleY = imgY + imgH + Math.round(footerBand * 0.36);
+            const metaY = imgY + imgH + Math.round(footerBand * 0.70);
+            const titleFontSize = Math.max(11, Math.round(Math.min(w, h) * 0.027));
+            const numFontSize = Math.max(9, Math.round(Math.min(w, h) * 0.019));
 
-          ctx.fillStyle = '#25211d';
-          ctx.textBaseline = 'middle';
-          ctx.textAlign = 'left';
-          ctx.font = `600 ${titleFontSize}px Georgia, serif`;
-          ctx.fillText(artwork.title, imgX, titleY);
+            ctx.fillStyle = '#25211d';
+            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'left';
+            ctx.font = `600 ${titleFontSize}px Georgia, serif`;
+            ctx.fillText(artwork.titulo, imgX, titleY, imgW);
 
-          ctx.fillStyle = '#6f675e';
-          ctx.textAlign = 'left';
-          ctx.font = `500 ${numFontSize}px "Avenir Next", sans-serif`;
-          ctx.fillText(`${artwork.series}  ·  Edição ${artwork.number}/06  ·  ${artwork.year}`, imgX, metaY);
+            ctx.fillStyle = '#6f675e';
+            ctx.textAlign = 'left';
+            ctx.font = `500 ${numFontSize}px "Avenir Next", sans-serif`;
+            ctx.fillText(`${artwork.serie}  ·  Edição ${artwork.number}/06  ·  ${artwork.ano}`, imgX, metaY, imgW);
+          }
         }
 
-        function renderProtectedPanelCanvas(artwork) {
+        function drawWatermarkOverlay(ctx, x, y, w, h) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x, y, w, h);
+          ctx.clip();
+          ctx.translate(x + w / 2, y + h / 2);
+          ctx.rotate(-0.34);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const wmSize = Math.max(13, Math.round(Math.min(w, h) * 0.044));
+          ctx.font = `500 ${wmSize}px "Avenir Next", "Segoe UI", sans-serif`;
+          ctx.fillStyle = 'rgba(255, 252, 245, 0.30)';
+          ctx.shadowColor = 'rgba(20, 16, 12, 0.35)';
+          ctx.shadowBlur = 3;
+          const stepY = Math.max(70, Math.round(h * 0.28));
+          for (let row = -1; row <= 1; row++) {
+            ctx.fillText(CONFIG.WATERMARK_TEXT, 0, row * stepY);
+          }
+          ctx.restore();
+        }
+
+        async function drawArtworkOrBlobToCanvas(canvas, artwork, options = {}) {
+          const { withWatermark = false } = options;
+          if (artwork.imageBlob instanceof Blob && artwork.imageBlob.size > 0) {
+            const img = await loadImageFromBlobSafe(artwork.imageBlob);
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            if (withWatermark) {
+              drawWatermarkOverlay(ctx, 0, 0, canvas.width, canvas.height);
+            }
+            return;
+          }
+          drawArtworkToCanvas(canvas, artwork, { withWatermark });
+        }
+
+        let panelRenderToken = 0;
+        async function renderProtectedPanelCanvas(artwork) {
+          const token = ++panelRenderToken;
+          const ratio = clampAspectRatio(artwork.aspectRatio, 0.75);
           const maxCssW = Math.min(370, window.innerWidth - 76);
-          const cssW = artwork.orientation === 'portrait' ? Math.min(285, maxCssW) : maxCssW;
-          const cssH = Math.round(cssW / artwork.aspectRatio);
+          const maxCssH = 380;
+          let cssW = ratio < 1 ? Math.min(285, maxCssW) : maxCssW;
+          let cssH = Math.round(cssW / ratio);
+          if (cssH > maxCssH) {
+            cssH = maxCssH;
+            cssW = Math.round(cssH * ratio);
+          }
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
           panelCanvas.style.width = `${cssW}px`;
           panelCanvas.style.height = `${cssH}px`;
-          panelCanvas.width = Math.round(cssW * dpr);
-          panelCanvas.height = Math.round(cssH * dpr);
+          panelCanvas.width = Math.max(1, Math.round(cssW * dpr));
+          panelCanvas.height = Math.max(1, Math.round(cssH * dpr));
 
-          drawArtworkToCanvas(panelCanvas, artwork, { withWatermark: true });
+          try {
+            await drawArtworkOrBlobToCanvas(panelCanvas, artwork, { withWatermark: true });
+          } catch (err) {
+            if (token === panelRenderToken) {
+              console.warn('Falha ao desenhar imagem personalizada no painel, usando demo:', err);
+              drawArtworkToCanvas(panelCanvas, artwork, { withWatermark: true });
+            }
+          }
+        }
+
+        let managerPreviewToken = 0;
+        async function renderManagerPreviewCanvas(artwork) {
+          const token = ++managerPreviewToken;
+          const ratio = clampAspectRatio(artwork.aspectRatio, 0.75);
+          const maxBox = 94;
+          let cssW = maxBox;
+          let cssH = Math.round(cssW / ratio);
+          if (cssH > maxBox) {
+            cssH = maxBox;
+            cssW = Math.round(cssH * ratio);
+          }
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          managerPreviewCanvas.style.width = `${cssW}px`;
+          managerPreviewCanvas.style.height = `${cssH}px`;
+          managerPreviewCanvas.width = Math.max(1, Math.round(cssW * dpr));
+          managerPreviewCanvas.height = Math.max(1, Math.round(cssH * dpr));
+          try {
+            await drawArtworkOrBlobToCanvas(managerPreviewCanvas, artwork, { withWatermark: false });
+          } catch {
+            if (token === managerPreviewToken) {
+              drawArtworkToCanvas(managerPreviewCanvas, artwork, { withWatermark: false });
+            }
+          }
         }
 
         /* =====================================================================
@@ -1889,15 +3005,20 @@
           ctx.lineWidth = 2;
           ctx.strokeRect(2, 2, 252, 124);
 
+          const rawTitle = artwork.titulo || '';
+          const parts = rawTitle.split('—');
+          const line1 = (parts[0] || rawTitle).trim().slice(0, 24);
+          const line2 = (parts[1] ? parts[1].trim() : artwork.serie || '').slice(0, 30);
+
           ctx.fillStyle = '#1a1a1a';
-          ctx.font = '600 18px Georgia, serif';
-          ctx.fillText(artwork.title.split('—')[0].trim(), 16, 40);
+          ctx.font = '600 17px Georgia, serif';
+          ctx.fillText(line1, 14, 38);
           ctx.fillStyle = '#5c554c';
           ctx.font = '400 13px "Avenir Next", sans-serif';
-          ctx.fillText(artwork.title.split('—')[1]?.trim() || artwork.series, 16, 66);
+          ctx.fillText(line2, 14, 65);
           ctx.fillStyle = '#857d73';
           ctx.font = '400 11px "Avenir Next", sans-serif';
-          ctx.fillText(`Augusto Jr · ${artwork.year}`, 16, 98);
+          ctx.fillText(`${artwork.status} · ${artwork.ano}`, 14, 98);
 
           const tex = new THREE.CanvasTexture(canvas);
           tex.colorSpace = THREE.SRGBColorSpace;
@@ -2191,7 +3312,205 @@
           return spotGroup;
         }
 
-        ARTWORKS.forEach((artwork, idx) => {
+        function disposeSlotContent(entry) {
+          if (entry.activeObjectUrl) {
+            URL.revokeObjectURL(entry.activeObjectUrl);
+            entry.activeObjectUrl = null;
+          }
+          if (entry.artTexture) {
+            entry.artTexture.dispose();
+            entry.artTexture = null;
+          }
+          if (entry.plaqueTexture) {
+            entry.plaqueTexture.dispose();
+            entry.plaqueTexture = null;
+          }
+          if (entry.ownedMaterials) {
+            entry.ownedMaterials.forEach((m) => m.dispose());
+            entry.ownedMaterials = [];
+          }
+          if (entry.ownedGeometries) {
+            entry.ownedGeometries.forEach((g) => g.dispose());
+            entry.ownedGeometries = [];
+          }
+          while (entry.frameGroup.children.length > 0) {
+            entry.frameGroup.remove(entry.frameGroup.children[0]);
+          }
+        }
+
+        async function createArtworkTextureForSlot(artwork) {
+          const ratio = clampAspectRatio(artwork.aspectRatio, 0.75);
+          const texCanvas = document.createElement('canvas');
+
+          if (artwork.imageBlob instanceof Blob && artwork.imageBlob.size > 0) {
+            const img = await loadImageFromBlobSafe(artwork.imageBlob);
+            texCanvas.width = Math.min(CONFIG.MAX_UPLOAD_DIMENSION, img.naturalWidth || 1024);
+            texCanvas.height = Math.min(CONFIG.MAX_UPLOAD_DIMENSION, img.naturalHeight || 768);
+            const ctx = texCanvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, texCanvas.width, texCanvas.height);
+          } else {
+            if (ratio >= 1) {
+              texCanvas.width = 1024;
+              texCanvas.height = Math.max(256, Math.round(1024 / ratio));
+            } else {
+              texCanvas.height = 1024;
+              texCanvas.width = Math.max(256, Math.round(1024 * ratio));
+            }
+            drawArtworkToCanvas(texCanvas, artwork, { withWatermark: false });
+          }
+
+          const tex = new THREE.CanvasTexture(texCanvas);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = maxAniso;
+          return tex;
+        }
+
+        async function rebuildArtworkSlot(entry) {
+          const artwork = ARTWORKS[entry.index];
+          entry.artwork = artwork;
+
+          const artTexture = await createArtworkTextureForSlot(artwork);
+          const plaqueTex = createPlaqueTexture(artwork);
+          const metrics = computeFrameMetrics(clampAspectRatio(artwork.aspectRatio, 0.75));
+
+          // Remove e descarta geometrias/texturas antigas sem vazamento de memória
+          disposeSlotContent(entry);
+
+          entry.artTexture = artTexture;
+          entry.plaqueTexture = plaqueTex;
+          entry.metrics = metrics;
+          entry.ownedGeometries = [];
+          entry.ownedMaterials = [];
+
+          const trackGeo = (geo) => {
+            entry.ownedGeometries.push(geo);
+            return geo;
+          };
+          const trackMat = (mat) => {
+            entry.ownedMaterials.push(mat);
+            return mat;
+          };
+
+          const frameGroup = entry.frameGroup;
+
+          // 1. Sombra suave de contato atrás do quadro na parede de taipa
+          const shadowPlane = new THREE.Mesh(
+            trackGeo(new THREE.PlaneGeometry(metrics.outerWidth + 0.28, metrics.outerHeight + 0.28)),
+            trackMat(
+              new THREE.MeshBasicMaterial({
+                map: wallShadowTex,
+                transparent: true,
+                depthWrite: false,
+                opacity: 0.72,
+              })
+            )
+          );
+          shadowPlane.position.z = 0.004;
+          frameGroup.add(shadowPlane);
+
+          // 2. Fundo estrutural da moldura
+          const frameDepth = 0.052;
+          const backingMesh = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(metrics.outerWidth - 0.01, metrics.outerHeight - 0.01, 0.022)),
+            backingMat
+          );
+          backingMesh.position.z = 0.016;
+          frameGroup.add(backingMesh);
+
+          // 3. Margem interna branca (passe-partout)
+          const matMesh = new THREE.Mesh(
+            trackGeo(new THREE.PlaneGeometry(metrics.matWidth, metrics.matHeight)),
+            passePartoutMat
+          );
+          matMesh.position.z = 0.03;
+          frameGroup.add(matMesh);
+
+          // 4. Obra com MeshBasicMaterial (cores originais preservadas sem reflexo estourado)
+          const artMaterial = trackMat(
+            new THREE.MeshBasicMaterial({
+              map: artTexture,
+              toneMapped: false,
+            })
+          );
+          const artMesh = new THREE.Mesh(
+            trackGeo(new THREE.PlaneGeometry(metrics.artWidth, metrics.artHeight)),
+            artMaterial
+          );
+          artMesh.position.z = 0.034;
+          frameGroup.add(artMesh);
+
+          // 5. Moldura fina preta em 4 réguas ajustadas exatamente à nova proporção
+          const barT = CONFIG.FRAME_BAR_THICKNESS;
+          const topBar = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(metrics.outerWidth, barT, frameDepth)),
+            frameMat
+          );
+          topBar.position.set(0, metrics.matHeight / 2 + barT / 2, frameDepth / 2 + 0.005);
+          frameGroup.add(topBar);
+
+          const bottomBar = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(metrics.outerWidth, barT, frameDepth)),
+            frameMat
+          );
+          bottomBar.position.set(0, -(metrics.matHeight / 2 + barT / 2), frameDepth / 2 + 0.005);
+          frameGroup.add(bottomBar);
+
+          const leftBar = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(barT, metrics.matHeight, frameDepth)),
+            frameMat
+          );
+          leftBar.position.set(-(metrics.matWidth / 2 + barT / 2), 0, frameDepth / 2 + 0.005);
+          frameGroup.add(leftBar);
+
+          const rightBar = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(barT, metrics.matHeight, frameDepth)),
+            frameMat
+          );
+          rightBar.position.set(metrics.matWidth / 2 + barT / 2, 0, frameDepth / 2 + 0.005);
+          frameGroup.add(rightBar);
+
+          // 6. Etiqueta museológica discreta ao lado inferior direito do quadro
+          const plaqueMesh = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(0.24, 0.12, 0.008)),
+            trackMat(
+              new THREE.MeshStandardMaterial({
+                map: plaqueTex,
+                roughness: 0.88,
+                metalness: 0.0,
+              })
+            )
+          );
+          plaqueMesh.position.set(
+            metrics.outerWidth / 2 + 0.19,
+            -metrics.outerHeight / 2 + 0.08,
+            0.008
+          );
+          frameGroup.add(plaqueMesh);
+
+          // Malha simplificada de colisão para Raycasting preciso (invisível via opacity: 0, sem interferir no render)
+          const hitMesh = new THREE.Mesh(
+            trackGeo(new THREE.PlaneGeometry(metrics.outerWidth + 0.06, metrics.outerHeight + 0.06)),
+            trackMat(
+              new THREE.MeshBasicMaterial({
+                transparent: true,
+                opacity: 0,
+                depthWrite: false,
+                colorWrite: false,
+              })
+            )
+          );
+          hitMesh.position.z = 0.06;
+          hitMesh.userData = { artworkIndex: entry.index, artworkId: artwork.id };
+          frameGroup.add(hitMesh);
+          frameGroup.updateMatrixWorld(true);
+
+          entry.hitMesh = hitMesh;
+          interactables[entry.index] = hitMesh;
+        }
+
+        for (let idx = 0; idx < ARTWORKS.length; idx++) {
           const angleRad = (idx / ARTWORKS.length) * Math.PI * 2;
           const wallDist = APOTHEM - 0.035;
           const pos = new THREE.Vector3(
@@ -2201,143 +3520,31 @@
           );
           const inwardNormal = new THREE.Vector3(-Math.sin(angleRad), 0, Math.cos(angleRad));
 
-          const metrics = computeFrameMetrics(artwork.aspectRatio);
-
-          // Textura procedural da obra em alta definição com proporção fiel
-          const texCanvas = document.createElement('canvas');
-          if (artwork.orientation === 'portrait') {
-            texCanvas.width = 768;
-            texCanvas.height = 1024;
-          } else {
-            texCanvas.width = 1024;
-            texCanvas.height = 768;
-          }
-          drawArtworkToCanvas(texCanvas, artwork, { withWatermark: false });
-
-          const artTexture = new THREE.CanvasTexture(texCanvas);
-          artTexture.colorSpace = THREE.SRGBColorSpace;
-          artTexture.anisotropy = maxAniso;
-
-          // Grupo composto (6+ partes distintas por quadro)
           const frameGroup = new THREE.Group();
           frameGroup.position.copy(pos);
           frameGroup.rotation.y = -angleRad;
-
-          // 1. Sombra suave de contato atrás do quadro na parede de taipa
-          const shadowPlane = new THREE.Mesh(
-            new THREE.PlaneGeometry(metrics.outerWidth + 0.28, metrics.outerHeight + 0.28),
-            new THREE.MeshBasicMaterial({
-              map: wallShadowTex,
-              transparent: true,
-              depthWrite: false,
-              opacity: 0.72,
-            })
-          );
-          shadowPlane.position.z = 0.004;
-          frameGroup.add(shadowPlane);
-
-          // 2. Fundo estrutural da moldura
-          const frameDepth = 0.052;
-          const backingMesh = new THREE.Mesh(
-            new THREE.BoxGeometry(metrics.outerWidth - 0.01, metrics.outerHeight - 0.01, 0.022),
-            backingMat
-          );
-          backingMesh.position.z = 0.016;
-          frameGroup.add(backingMesh);
-
-          // 3. Margem interna branca (passe-partout)
-          const matMesh = new THREE.Mesh(
-            new THREE.PlaneGeometry(metrics.matWidth, metrics.matHeight),
-            passePartoutMat
-          );
-          matMesh.position.z = 0.03;
-          frameGroup.add(matMesh);
-
-          // 4. Obra com MeshBasicMaterial (cores originais preservadas sem reflexo estourado)
-          const artMaterial = new THREE.MeshBasicMaterial({
-            map: artTexture,
-            toneMapped: false,
-          });
-          const artMesh = new THREE.Mesh(
-            new THREE.PlaneGeometry(metrics.artWidth, metrics.artHeight),
-            artMaterial
-          );
-          artMesh.position.z = 0.034;
-          frameGroup.add(artMesh);
-
-          // 5. Moldura fina preta em 4 réguas com relevo museológico real
-          const barT = CONFIG.FRAME_BAR_THICKNESS;
-          const topBar = new THREE.Mesh(
-            new THREE.BoxGeometry(metrics.outerWidth, barT, frameDepth),
-            frameMat
-          );
-          topBar.position.set(0, metrics.matHeight / 2 + barT / 2, frameDepth / 2 + 0.005);
-          frameGroup.add(topBar);
-
-          const bottomBar = new THREE.Mesh(
-            new THREE.BoxGeometry(metrics.outerWidth, barT, frameDepth),
-            frameMat
-          );
-          bottomBar.position.set(0, -(metrics.matHeight / 2 + barT / 2), frameDepth / 2 + 0.005);
-          frameGroup.add(bottomBar);
-
-          const leftBar = new THREE.Mesh(
-            new THREE.BoxGeometry(barT, metrics.matHeight, frameDepth),
-            frameMat
-          );
-          leftBar.position.set(-(metrics.matWidth / 2 + barT / 2), 0, frameDepth / 2 + 0.005);
-          frameGroup.add(leftBar);
-
-          const rightBar = new THREE.Mesh(
-            new THREE.BoxGeometry(barT, metrics.matHeight, frameDepth),
-            frameMat
-          );
-          rightBar.position.set(metrics.matWidth / 2 + barT / 2, 0, frameDepth / 2 + 0.005);
-          frameGroup.add(rightBar);
-
-          // 6. Etiqueta museológica discreta ao lado inferior direito do quadro
-          const plaqueTex = createPlaqueTexture(artwork);
-          const plaqueMesh = new THREE.Mesh(
-            new THREE.BoxGeometry(0.24, 0.12, 0.008),
-            new THREE.MeshStandardMaterial({
-              map: plaqueTex,
-              roughness: 0.88,
-              metalness: 0.0,
-            })
-          );
-          plaqueMesh.position.set(
-            metrics.outerWidth / 2 + 0.19,
-            -metrics.outerHeight / 2 + 0.08,
-            0.008
-          );
-          frameGroup.add(plaqueMesh);
-
-          // Malha simplificada de colisão para Raycasting preciso (sem varrer a cena inteira)
-          const hitMesh = new THREE.Mesh(
-            new THREE.PlaneGeometry(metrics.outerWidth + 0.06, metrics.outerHeight + 0.06),
-            new THREE.MeshBasicMaterial({ visible: false })
-          );
-          hitMesh.position.z = 0.06;
-          hitMesh.userData = { artworkIndex: idx, artworkId: artwork.id };
-          frameGroup.add(hitMesh);
-
           scene.add(frameGroup);
-          interactables.push(hitMesh);
 
-          // Luminária de trilho apontada para a obra
           scene.add(createTrackSpotlight(angleRad, pos));
 
-          artworkEntries.push({
-            artwork,
+          const entry = {
+            artwork: ARTWORKS[idx],
             index: idx,
             angleRad,
             position: pos,
             normal: inwardNormal,
             frameGroup,
-            hitMesh,
-            metrics,
-          });
-        });
+            hitMesh: null,
+            metrics: null,
+            artTexture: null,
+            plaqueTexture: null,
+            ownedGeometries: [],
+            ownedMaterials: [],
+            activeObjectUrl: null,
+          };
+          artworkEntries.push(entry);
+          await rebuildArtworkSlot(entry);
+        }
 
         /* =====================================================================
          * 11. ESTADO DA CÂMERA 360°, TRANSIÇÕES SUAVES E RENDERIZAÇÃO SOB DEMANDA
@@ -2494,26 +3701,49 @@
         }
 
         /* =====================================================================
-         * 12. PAINEL CURATORIAL (ABERTURA / FECHAMENTO / TRANSIÇÃO)
+         * 12. PAINEL CURATORIAL & PAINEL RETRÁTIL "GERENCIAR MINHA GALERIA"
          * ===================================================================== */
+        function populateCuratorialPanel(art) {
+          panelIndex.textContent = `${art.serie} · ${art.number} / 06`;
+          panelSeriesLine.textContent = art.serie;
+          panelTitle.textContent = art.titulo;
+          specSeries.textContent = art.serie;
+          specTechnique.textContent = art.tecnica;
+          specDimensions.textContent = art.dimensoes;
+          specStatus.textContent = art.status;
+          specYear.textContent = art.ano;
+          panelCuratorialText.textContent = art.textoCuratorial;
+
+          const urlCheck = validateHttpsActionUrl(art.linkAcao, false);
+          if (urlCheck.valid) {
+            panelCatalogLink.href = urlCheck.sanitized;
+            panelCatalogLink.classList.remove('is-disabled');
+            panelCatalogLink.removeAttribute('aria-disabled');
+            panelCatalogLink.textContent =
+              art.status === 'Vendida'
+                ? 'Ver Registro no Catálogo Externo ↗'
+                : 'Ver no Catálogo Externo / Adquirir Print ↗';
+          } else {
+            panelCatalogLink.removeAttribute('href');
+            panelCatalogLink.classList.add('is-disabled');
+            panelCatalogLink.setAttribute('aria-disabled', 'true');
+            panelCatalogLink.textContent =
+              art.status === 'Vendida' ? 'Obra Vendida' : 'Link de ação não configurado';
+          }
+
+          renderProtectedPanelCanvas(art);
+        }
+
         function openCuratorialPanel(entry) {
+          if (managerPanel.classList.contains('is-open')) {
+            closeManagerPanel();
+          }
           activeArtwork = entry;
           hideHoverLabel();
 
-          const art = entry.artwork;
-          panelIndex.textContent = `${art.series} · ${art.number} / 06`;
-          panelSeriesLine.textContent = art.series;
-          panelTitle.textContent = art.title;
-          specSeries.textContent = art.series;
-          specTechnique.textContent = art.technique;
-          specDimensions.textContent = art.dimensions;
-          specYear.textContent = art.year;
-          panelCuratorialText.textContent = art.curatorialText;
-
-          const baseCatalog = CONFIG.CATALOG_URL.replace(/\/$/, '');
-          panelCatalogLink.href = `${baseCatalog}${art.catalogSlug}`;
-
-          renderProtectedPanelCanvas(art);
+          const art = ARTWORKS[entry.index];
+          entry.artwork = art;
+          populateCuratorialPanel(art);
 
           camState.mode = 'inspecting';
           computeInspectCameraPose(entry);
@@ -2528,7 +3758,6 @@
         function closeCuratorialPanel() {
           if (!activeArtwork) return;
 
-          // Retorna suavemente à posição central mantendo a orientação voltada para a obra
           _euler.setFromQuaternion(camera.quaternion, 'YXZ');
           camState.yaw = _euler.y;
           camState.targetYaw = _euler.y;
@@ -2551,6 +3780,379 @@
 
         btnPanelCloseX.addEventListener('click', closeCuratorialPanel);
         btnBackGallery.addEventListener('click', closeCuratorialPanel);
+
+        // Gerenciador Local-First (6 Slots + Upload WebP + JSON Export/Import + Wipe)
+        let selectedSlotIndex = 0;
+
+        function setManagerFeedback(message, isError = false) {
+          managerFeedback.textContent = message;
+          managerFeedback.classList.toggle('is-error', isError);
+        }
+
+        function renderManagerSlotTabs() {
+          while (managerSlotTabs.firstChild) {
+            managerSlotTabs.removeChild(managerSlotTabs.firstChild);
+          }
+
+          ARTWORKS.forEach((art, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = idx === selectedSlotIndex ? 'slot-tab-btn is-active' : 'slot-tab-btn';
+            btn.setAttribute('role', 'tab');
+            btn.setAttribute('aria-selected', idx === selectedSlotIndex ? 'true' : 'false');
+            btn.dataset.slotIndex = String(idx);
+
+            const numEl = document.createElement('span');
+            numEl.className = 'slot-tab-num';
+            numEl.textContent = `Parede ${art.number}`;
+
+            const metaEl = document.createElement('span');
+            metaEl.className = 'slot-tab-meta';
+            metaEl.textContent = art.imageBlob ? `WebP · ${art.status}` : `Demo · ${art.status}`;
+
+            btn.appendChild(numEl);
+            btn.appendChild(metaEl);
+            btn.addEventListener('click', () => {
+              selectManagerSlot(idx);
+            });
+            managerSlotTabs.appendChild(btn);
+          });
+        }
+
+        function populateManagerSlotForm(idx) {
+          const art = ARTWORKS[idx];
+          managerSlotHeading.textContent = `Parede ${art.number} de 06`;
+          fieldTitulo.value = art.titulo;
+          fieldSerie.value = art.serie;
+          fieldStatus.value = normalizeStatus(art.status);
+          fieldTecnica.value = art.tecnica;
+          fieldDimensoes.value = art.dimensoes;
+          fieldAno.value = art.ano;
+          fieldLinkAcao.value = art.linkAcao;
+          fieldCuratorial.value = art.textoCuratorial;
+          fieldLinkError.textContent = '';
+
+          if (art.imageBlob instanceof Blob && art.imageBlob.size > 0) {
+            managerImageInfo.textContent = `Imagem local WebP (${formatByteSize(art.imageBlob.size)}) · proporção ${art.aspectRatio.toFixed(2)}:1`;
+          } else {
+            managerImageInfo.textContent = `Demonstração Série Paó · proporção ${art.aspectRatio.toFixed(2)}:1`;
+          }
+
+          renderManagerPreviewCanvas(art);
+        }
+
+        function selectManagerSlot(idx) {
+          selectedSlotIndex = idx;
+          setManagerFeedback('');
+          renderManagerSlotTabs();
+          populateManagerSlotForm(idx);
+        }
+
+        function openManagerPanel() {
+          if (activeArtwork) {
+            closeCuratorialPanel();
+          }
+          hideHoverLabel();
+          renderManagerSlotTabs();
+          populateManagerSlotForm(selectedSlotIndex);
+          managerPanel.classList.add('is-open');
+          managerPanel.setAttribute('aria-hidden', 'false');
+          btnOpenManager.setAttribute('aria-expanded', 'true');
+        }
+
+        function closeManagerPanel() {
+          managerPanel.classList.remove('is-open');
+          managerPanel.setAttribute('aria-hidden', 'true');
+          btnOpenManager.setAttribute('aria-expanded', 'false');
+        }
+
+        btnOpenManager.addEventListener('click', () => {
+          if (managerPanel.classList.contains('is-open')) {
+            closeManagerPanel();
+          } else {
+            openManagerPanel();
+          }
+        });
+        btnManagerCloseX.addEventListener('click', closeManagerPanel);
+
+        btnFocusSlot.addEventListener('click', () => {
+          const entry = artworkEntries[selectedSlotIndex];
+          if (!entry) return;
+          camState.mode = 'exploring';
+          camState.targetYaw = -entry.angleRad;
+          camState.targetPitch = 0.02;
+          requestRender();
+        });
+
+        // Upload + Compressão client-side para WebP (máx 1200px, qualidade 0.82)
+        slotImageInput.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (!file) return;
+
+          if (!file.type || !file.type.startsWith('image/')) {
+            setManagerFeedback('Selecione um arquivo de imagem válido (JPG, PNG, WebP).', true);
+            return;
+          }
+
+          setManagerFeedback('Comprimindo imagem para WebP (máx. 1200px) no navegador…');
+          try {
+            const compressed = await compressBlobToWebP(file);
+            const art = ARTWORKS[selectedSlotIndex];
+            art.imageBlob = compressed.blob;
+            art.aspectRatio = compressed.aspectRatio;
+            art.isCustomized = true;
+
+            await saveObraToDB(art);
+            await rebuildArtworkSlot(artworkEntries[selectedSlotIndex]);
+            requestRender();
+
+            renderManagerSlotTabs();
+            populateManagerSlotForm(selectedSlotIndex);
+            setManagerFeedback(
+              `Imagem otimizada (${compressed.width}×${compressed.height}px, ${formatByteSize(compressed.blob.size)}) salva no IndexedDB.`
+            );
+          } catch (err) {
+            console.error(err);
+            setManagerFeedback(err.message || 'Erro ao processar a imagem.', true);
+          }
+        });
+
+        // Validação ao digitar linkAcao
+        fieldLinkAcao.addEventListener('input', () => {
+          const check = validateHttpsActionUrl(fieldLinkAcao.value, true);
+          fieldLinkError.textContent = check.valid ? '' : check.error;
+        });
+
+        // Salvar metadados do slot no IndexedDB
+        slotEditorForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const urlCheck = validateHttpsActionUrl(fieldLinkAcao.value, true);
+          if (!urlCheck.valid) {
+            fieldLinkError.textContent = urlCheck.error;
+            setManagerFeedback('Corrija o Link de Ação antes de salvar.', true);
+            fieldLinkAcao.focus();
+            return;
+          }
+          fieldLinkError.textContent = '';
+
+          const tituloClean = cleanPlainText(fieldTitulo.value, 140);
+          if (!tituloClean) {
+            setManagerFeedback('Informe um título para a obra.', true);
+            fieldTitulo.focus();
+            return;
+          }
+
+          const art = ARTWORKS[selectedSlotIndex];
+          art.titulo = tituloClean;
+          art.serie = cleanPlainText(fieldSerie.value, 80) || 'Acervo Local';
+          art.status = normalizeStatus(fieldStatus.value);
+          art.tecnica = cleanPlainText(fieldTecnica.value, 160) || 'Técnica mista';
+          art.dimensoes = cleanPlainText(fieldDimensoes.value, 120) || 'Sob consulta';
+          art.ano = cleanPlainText(fieldAno.value, 12) || String(new Date().getFullYear());
+          art.linkAcao = urlCheck.sanitized;
+          art.textoCuratorial = cleanPlainText(fieldCuratorial.value, 1200);
+          art.isCustomized = true;
+
+          try {
+            await saveObraToDB(art);
+            await rebuildArtworkSlot(artworkEntries[selectedSlotIndex]);
+            requestRender();
+            renderManagerSlotTabs();
+            populateManagerSlotForm(selectedSlotIndex);
+            if (activeArtwork && activeArtwork.index === selectedSlotIndex) {
+              populateCuratorialPanel(art);
+            }
+            setManagerFeedback('Ficha técnica salva localmente no IndexedDB.');
+          } catch (err) {
+            console.error(err);
+            setManagerFeedback('Erro ao salvar no IndexedDB deste navegador.', true);
+          }
+        });
+
+        // Restaurar um único slot para a obra demo padrão da Série Paó
+        btnResetSlot.addEventListener('click', async () => {
+          const idx = selectedSlotIndex;
+          const id = DEFAULT_ARTWORKS[idx].id;
+          try {
+            await deleteObraFromDB(id);
+            ARTWORKS[idx] = cloneDefaultArtwork(idx);
+            await rebuildArtworkSlot(artworkEntries[idx]);
+            requestRender();
+            renderManagerSlotTabs();
+            populateManagerSlotForm(idx);
+            setManagerFeedback(`Parede ${ARTWORKS[idx].number} restaurada para a Série Paó padrão.`);
+          } catch (err) {
+            console.error(err);
+            setManagerFeedback('Não foi possível restaurar este slot.', true);
+          }
+        });
+
+        // Exportar Exposição (.json) com metadados + imagens WebP em Base64
+        btnExportJson.addEventListener('click', async () => {
+          setManagerFeedback('Gerando arquivo de exposição (.json)…');
+          try {
+            const exportedObras = [];
+            for (let i = 0; i < ARTWORKS.length; i++) {
+              const art = ARTWORKS[i];
+              let imageBase64 = null;
+              if (art.imageBlob instanceof Blob && art.imageBlob.size > 0) {
+                imageBase64 = await blobToDataUrl(art.imageBlob);
+              }
+              exportedObras.push({
+                id: art.id,
+                titulo: art.titulo,
+                serie: art.serie,
+                tecnica: art.tecnica,
+                dimensoes: art.dimensoes,
+                status: normalizeStatus(art.status),
+                linkAcao: validateHttpsActionUrl(art.linkAcao, true).sanitized,
+                aspectRatio: clampAspectRatio(art.aspectRatio, 0.75),
+                ano: art.ano,
+                textoCuratorial: art.textoCuratorial,
+                imageBase64,
+              });
+            }
+
+            const payload = {
+              format: 'travessia-galeria-360',
+              version: 1,
+              exportedAt: new Date().toISOString(),
+              obras: exportedObras,
+            };
+
+            const jsonBlob = new Blob([JSON.stringify(payload, null, 2)], {
+              type: 'application/json',
+            });
+            const downloadUrl = URL.createObjectURL(jsonBlob);
+            const anchor = document.createElement('a');
+            const dateTag = new Date().toISOString().slice(0, 10);
+            anchor.href = downloadUrl;
+            anchor.download = `travessia-exposicao-${dateTag}.json`;
+            document.body.appendChild(anchor);
+            anchor.click();
+            document.body.removeChild(anchor);
+            setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+
+            setManagerFeedback('Exposição exportada com sucesso em arquivo .json.');
+          } catch (err) {
+            console.error(err);
+            setManagerFeedback('Erro ao exportar a exposição.', true);
+          }
+        });
+
+        // Carregar Exposição (.json) com validação rigorosa + compressão WebP + renderização 3D imediata
+        btnImportJson.addEventListener('click', () => {
+          importJsonInput.click();
+        });
+
+        importJsonInput.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (!file) return;
+
+          setManagerFeedback('Validando e carregando exposição (.json)…');
+          try {
+            const rawText = await file.text();
+            const parsed = JSON.parse(rawText);
+            if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.obras)) {
+              throw new Error('Estrutura JSON inválida: campo "obras" ausente.');
+            }
+
+            const validIds = new Map(DEFAULT_ARTWORKS.map((d, i) => [d.id, i]));
+            const seen = new Set();
+            const updatedIndices = [];
+
+            for (const item of parsed.obras) {
+              if (!item || typeof item !== 'object') continue;
+              const id = cleanPlainText(item.id, 32);
+              if (!validIds.has(id) || seen.has(id)) continue;
+              seen.add(id);
+
+              const idx = validIds.get(id);
+              const def = DEFAULT_ARTWORKS[idx];
+              const urlCheck = validateHttpsActionUrl(item.linkAcao, true);
+
+              let finalBlob = null;
+              let finalRatio = clampAspectRatio(item.aspectRatio, def.aspectRatio);
+              const rawImg =
+                typeof item.imageBase64 === 'string'
+                  ? item.imageBase64.trim()
+                  : typeof item.imageDataUrl === 'string'
+                    ? item.imageDataUrl.trim()
+                    : '';
+
+              if (rawImg && SAFE_IMAGE_DATA_URL_RE.test(rawImg)) {
+                const decodedBlob = dataUrlToBlob(rawImg);
+                const recompressed = await compressBlobToWebP(decodedBlob);
+                finalBlob = recompressed.blob;
+                finalRatio = recompressed.aspectRatio;
+              }
+
+              ARTWORKS[idx] = {
+                ...cloneDefaultArtwork(idx),
+                id: def.id,
+                number: def.number,
+                titulo: cleanPlainText(item.titulo, 140) || def.titulo,
+                serie: cleanPlainText(item.serie, 80) || def.serie,
+                tecnica: cleanPlainText(item.tecnica, 160) || def.tecnica,
+                dimensoes: cleanPlainText(item.dimensoes, 120) || def.dimensoes,
+                status: normalizeStatus(item.status),
+                linkAcao: urlCheck.valid ? urlCheck.sanitized : '',
+                aspectRatio: finalRatio,
+                ano: cleanPlainText(item.ano, 12) || def.ano,
+                textoCuratorial: cleanPlainText(item.textoCuratorial, 1200) || def.textoCuratorial,
+                imageBlob: finalBlob,
+                isCustomized: true,
+              };
+              updatedIndices.push(idx);
+            }
+
+            if (updatedIndices.length === 0) {
+              throw new Error('Nenhuma obra compatível com os 6 slots foi encontrada no arquivo.');
+            }
+
+            await saveMultipleObrasToDB(ARTWORKS);
+            for (const idx of updatedIndices) {
+              await rebuildArtworkSlot(artworkEntries[idx]);
+            }
+            requestRender();
+            renderManagerSlotTabs();
+            populateManagerSlotForm(selectedSlotIndex);
+
+            setManagerFeedback(
+              `Exposição carregada com sucesso (${updatedIndices.length} obras atualizadas na sala 360°).`
+            );
+          } catch (err) {
+            console.error(err);
+            setManagerFeedback(err.message || 'Falha ao importar o arquivo JSON.', true);
+          }
+        });
+
+        // Apagar Todos os Dados Locais (com modal de confirmação acessível)
+        btnWipeLocal.addEventListener('click', openWipeModal);
+
+        btnConfirmWipe.addEventListener('click', async () => {
+          try {
+            await clearAllObrasFromDB();
+            for (let idx = 0; idx < DEFAULT_ARTWORKS.length; idx++) {
+              ARTWORKS[idx] = cloneDefaultArtwork(idx);
+              await rebuildArtworkSlot(artworkEntries[idx]);
+            }
+            requestRender();
+            renderManagerSlotTabs();
+            populateManagerSlotForm(selectedSlotIndex);
+            if (activeArtwork) {
+              populateCuratorialPanel(ARTWORKS[activeArtwork.index]);
+            }
+            closeWipeModal();
+            setManagerFeedback('Dados locais apagados. Galeria padrão da Série Paó restaurada.');
+          } catch (err) {
+            console.error(err);
+            closeWipeModal();
+            setManagerFeedback('Erro ao limpar os dados do IndexedDB.', true);
+          }
+        });
 
         /* =====================================================================
          * 13. RAYCASTING, HOVER E REGRA CRÍTICA DRAG VS CLICK (< 5px)
@@ -2583,8 +4185,9 @@
         }
 
         function showHoverLabel(entry, clientX, clientY) {
-          hoverLabelSeries.textContent = `${entry.artwork.series} · ${entry.artwork.number}/06`;
-          hoverLabelTitle.textContent = entry.artwork.title;
+          const art = ARTWORKS[entry.index];
+          hoverLabelSeries.textContent = `${art.serie} · ${art.number}/06 · ${art.status}`;
+          hoverLabelTitle.textContent = art.titulo;
 
           const pad = 16;
           const labelW = hoverLabel.offsetWidth || 220;
@@ -2647,7 +4250,13 @@
           }
 
           // Hover raycast apenas com mouse e com throttle suave
-          if (e.pointerType !== 'mouse' || activeArtwork || privacyModal.classList.contains('is-open')) {
+          if (
+            e.pointerType !== 'mouse' ||
+            activeArtwork ||
+            managerPanel.classList.contains('is-open') ||
+            privacyModal.classList.contains('is-open') ||
+            confirmWipeModal.classList.contains('is-open')
+          ) {
             return;
           }
 
@@ -2700,7 +4309,13 @@
 
         // Navegação complementar por teclado (setas / WASD) para acessibilidade
         window.addEventListener('keydown', (e) => {
-          if (privacyModal.classList.contains('is-open')) return;
+          if (
+            isEditableTarget(e.target) ||
+            privacyModal.classList.contains('is-open') ||
+            confirmWipeModal.classList.contains('is-open')
+          ) {
+            return;
+          }
           if (camState.mode !== 'exploring') return;
 
           const stepYaw = 0.22;
